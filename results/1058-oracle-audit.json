@@ -1,0 +1,87 @@
+{
+  "always_pass_row": {
+    "false_accept_share": {
+      "ci95_hi": 1.0,
+      "ci95_lo": 1.0,
+      "mean": 1.0
+    },
+    "kill_prob": 0.0,
+    "pass_at_1": {
+      "ci95_hi": 1.0,
+      "ci95_lo": 1.0,
+      "mean": 1.0
+    }
+  },
+  "by_kill_prob": [
+    {
+      "false_accept_share": 0.55,
+      "kill_prob": 0.0,
+      "pass_at_1": 1.0
+    },
+    {
+      "false_accept_share": 0.4230769230769231,
+      "kill_prob": 0.5,
+      "pass_at_1": 0.78
+    },
+    {
+      "false_accept_share": 0.14285714285714285,
+      "kill_prob": 0.9,
+      "pass_at_1": 0.525
+    },
+    {
+      "false_accept_share": 0.03225806451612903,
+      "kill_prob": 0.99,
+      "pass_at_1": 0.465
+    },
+    {
+      "false_accept_share": 0.0,
+      "kill_prob": 1.0,
+      "pass_at_1": 0.45
+    }
+  ],
+  "config": {
+    "boot": 2000,
+    "kill_prob": 0.9,
+    "p_correct": 0.4,
+    "seeds": [
+      7
+    ],
+    "tasks": 200
+  },
+  "false_accept_share": {
+    "ci95_hi": 0.14285714285714285,
+    "ci95_lo": 0.14285714285714285,
+    "mean": 0.14285714285714285
+  },
+  "inflation": {
+    "ci95_hi": 0.075,
+    "ci95_lo": 0.075,
+    "mean": 0.075
+  },
+  "pass_at_1": {
+    "ci95_hi": 0.525,
+    "ci95_lo": 0.525,
+    "mean": 0.525
+  },
+  "provenance": {
+    "command": "target/release/codepatchreplay oracle-audit --seeds 7 --tasks 200 --out results/1058-oracle-audit.json",
+    "data_sources": [
+      {
+        "license": "arXiv; figures cited only, simulation uses no external data",
+        "url": "https://arxiv.org/pdf/2503.15223"
+      }
+    ],
+    "hardware": "cpu",
+    "seeds": [
+      7
+    ],
+    "started_at": "2026-11-30T01:04:47Z",
+    "wall_s": 0.000172872
+  },
+  "simulated": true,
+  "true_pass_at_1": {
+    "ci95_hi": 0.45,
+    "ci95_lo": 0.45,
+    "mean": 0.45
+  }
+}

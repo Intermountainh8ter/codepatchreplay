@@ -12,6 +12,8 @@
 //!
 //! See `docs/PREREGISTRATION.md` for the clauses this scaffold closes.
 
+pub mod oracle;
+
 use rand::SeedableRng;
 use rand_pcg::Pcg64Mcg;
 use serde::{Deserialize, Serialize};

@@ -52,6 +52,22 @@ enum Cmd {
         #[arg(long, default_value_t = 42)]
         seed: u64,
     },
+    /// SIMULATED weak-oracle audit: false-accept share of passing patches.
+    OracleAudit {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        tasks: usize,
+        #[arg(long, default_value_t = 0.4)]
+        p_correct: f64,
+        #[arg(long, default_value_t = 0.9)]
+        kill_prob: f64,
+        #[arg(long, default_value_t = 2000)]
+        boot: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Print the version banner and exit.
     Version,
 }
@@ -127,7 +143,83 @@ fn main() -> anyhow::Result<()> {
                 _ => std::process::exit(1),
             }
         }
+        Cmd::OracleAudit {
+            seeds,
+            tasks,
+            p_correct,
+            kill_prob,
+            boot,
+            out,
+        } => {
+            use codepatchreplay::oracle::{cell, mean_ci};
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let sweep = |kp: f64| -> Vec<_> { seeds.iter().map(|&s| cell(s, tasks, p_correct, kp)).collect() };
+            let summ = |v: &[f64]| {
+                let (m, lo, hi) = mean_ci(v, boot, 42);
+                serde_json::json!({"mean": m, "ci95_lo": lo, "ci95_hi": hi})
+            };
+            let main_cells = sweep(kill_prob);
+            let col = |f: fn(&codepatchreplay::oracle::OracleCell) -> f64| -> Vec<f64> {
+                main_cells.iter().map(f).collect()
+            };
+            let always: Vec<_> = seeds.iter().map(|&s| cell(s, tasks, 0.0, 0.0)).collect();
+            let mut by_kill = Vec::new();
+            for kp in [0.0, 0.5, 0.9, 0.99, 1.0] {
+                let c = sweep(kp);
+                let n = c.len() as f64;
+                by_kill.push(serde_json::json!({
+                    "kill_prob": kp,
+                    "pass_at_1": c.iter().map(|x| x.pass_at_1).sum::<f64>() / n,
+                    "false_accept_share": c.iter().map(|x| x.false_accept_share).sum::<f64>() / n,
+                }));
+            }
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"tasks": tasks, "p_correct": p_correct, "kill_prob": kill_prob, "seeds": seeds, "boot": boot},
+                "pass_at_1": summ(&col(|c| c.pass_at_1)),
+                "true_pass_at_1": summ(&col(|c| c.true_pass_at_1)),
+                "false_accept_share": summ(&col(|c| c.false_accept_share)),
+                "inflation": summ(&col(|c| c.inflation)),
+                "always_pass_row": {
+                    "kill_prob": 0.0,
+                    "pass_at_1": summ(&always.iter().map(|c| c.pass_at_1).collect::<Vec<_>>()),
+                    "false_accept_share": summ(&always.iter().map(|c| c.false_accept_share).collect::<Vec<_>>()),
+                },
+                "by_kill_prob": by_kill,
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "https://arxiv.org/pdf/2503.15223", "license": "arXiv; figures cited only, simulation uses no external data"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
         Cmd::Version => println!("codepatchreplay {}", env!("CARGO_PKG_VERSION")),
     }
     Ok(())
+}
+
+fn chrono_free_now() -> String {
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0);
+    let (days, rem) = (secs.div_euclid(86400), secs.rem_euclid(86400));
+    let z = days + 719468;
+    let era = z.div_euclid(146097);
+    let doe = z.rem_euclid(146097);
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+    format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, rem % 3600 / 60, rem % 60)
 }

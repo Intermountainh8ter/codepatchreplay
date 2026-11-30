@@ -35,6 +35,16 @@ memorization, and that distinction belongs on the same report.
   verdict (TemplateDrift / TasksBelowMinimum / Scored(ReplicationVerdict)).
 - CLI: `score`, `audit`, `version`. `audit` exits 0 on `Scored`, 1 otherwise.
 
+## oracle-audit (SIMULATED, iter 1058)
+
+`codepatchreplay oracle-audit` simulates a weak test oracle: wrong patches
+are mutants the tests kill with a set probability. With one seed (7), 200
+tasks, correct-patch probability 0.4 and kill probability 0.9, the
+false-accept share of passing patches is 0.14285714285714285 (inside the
+pre-registered 0.10 to 0.16 range), and the always-pass row scores pass@1 of
+1.0. With one seed the bootstrap interval over seeds is degenerate; use
+more seeds for a real interval. Results: `results/1058-oracle-audit.json`.
+
 ## What is openly deferred (§8)
 
 - No live test runner. The scaffold reads a generations JSONL with
