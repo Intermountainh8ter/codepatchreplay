@@ -68,6 +68,18 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED hunk-edit audit of the patch-identity matcher.
+    Hunkbench {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        patches: usize,
+        #[arg(long, default_value_t = 2000)]
+        boot: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Print the version banner and exit.
     Version,
 }
@@ -194,6 +206,43 @@ fn main() -> anyhow::Result<()> {
                     "hardware": "cpu",
                     "wall_s": started.elapsed().as_secs_f64(),
                     "data_sources": [{"url": "https://arxiv.org/pdf/2503.15223", "license": "arXiv; figures cited only, simulation uses no external data"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::Hunkbench { seeds, patches, boot, out } => {
+            use codepatchreplay::hunkbench::{simulate, EDITS};
+            use codepatchreplay::oracle::mean_ci;
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let per_seed: Vec<_> = seeds.iter().map(|&s| simulate(s, patches)).collect();
+            let summ = |v: &[f64]| {
+                let (m, lo, hi) = mean_ci(v, boot, 42);
+                serde_json::json!({"mean": m, "ci95_lo": lo, "ci95_hi": hi})
+            };
+            let (mut canon, mut set) = (serde_json::Map::new(), serde_json::Map::new());
+            for (i, e) in EDITS.iter().enumerate() {
+                let share = |sel: fn(&(usize, usize)) -> usize| -> Vec<f64> {
+                    per_seed.iter().map(|c| sel(&c[i]) as f64 / patches as f64).collect()
+                };
+                canon.insert(e.to_string(), summ(&share(|c| c.0)));
+                set.insert(e.to_string(), summ(&share(|c| c.1)));
+            }
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"patches": patches, "seeds": seeds, "boot": boot, "hunks_per_patch": [3, 6]},
+                "identity_share_by_edit": canon,
+                "hunk_set_identity_share_by_edit": set,
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded generator in-repo", "license": "MIT"}],
                 }
             });
             if let Some(d) = out.parent() {

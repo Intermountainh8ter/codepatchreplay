@@ -12,6 +12,7 @@
 //!
 //! See `docs/PREREGISTRATION.md` for the clauses this scaffold closes.
 
+pub mod hunkbench;
 pub mod oracle;
 
 use rand::SeedableRng;

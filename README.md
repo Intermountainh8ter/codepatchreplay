@@ -45,6 +45,14 @@ pre-registered 0.10 to 0.16 range), and the always-pass row scores pass@1 of
 1.0. With one seed the bootstrap interval over seeds is degenerate; use
 more seeds for a real interval. Results: `results/1058-oracle-audit.json`.
 
+## hunkbench (SIMULATED, iter 1345)
+
+`codepatchreplay hunkbench` applies labelled edits to seeded multi-hunk
+patches (3 to 6 hunks, all distinct). With seeds 7, 8, 9 and 200 patches per
+seed, the canonical hash flags 0.0 of hunk-reordered patches as identical
+(`/identity_share_by_edit/hunk_reorder/mean`), while an order-insensitive
+hunk-set hash flags 1.0 of them. Results: `results/1345-hunkbench.json`.
+
 ## What is openly deferred (§8)
 
 - No live test runner. The scaffold reads a generations JSONL with

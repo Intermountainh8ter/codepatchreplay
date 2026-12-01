@@ -19,3 +19,22 @@ Falsifier: a mean false-accept share outside 0.10 to 0.16 at kill probability
 Command: `cargo run --locked -q --release -- oracle-audit --seeds 7 --tasks 200 --out results/1058-oracle-audit.json`
 
 This is SIMULATED: no model, no real tests, no external data.
+
+## 2026-12-01T05:53:26Z hunkbench proposal:44d2529f7b00932ff1161ff30def3632eeee0c22a2a10f883b43f1a9024d23be
+
+Hypothesis: on seeded multi-hunk patches (3 to 6 hunks, all hunks distinct),
+the whitespace-normalised patch hash flags 0 of every hunk-reordered patch as
+identical, while an order-insensitive hunk-set hash flags all of them, so the
+existing leak signal undercounts reordered copies completely.
+
+Metric: `/identity_share_by_edit/hunk_reorder/mean` in `results/1345-hunkbench.json`.
+
+Expected: mean identity share at or below 0.05 (expected 0.0) for the
+canonical hash; `whitespace_only` stays at 1.0.
+
+Falsifier: a mean identity share above 0.05 for hunk_reorder under the
+canonical hash.
+
+Command: `cargo run --locked -q --release -- hunkbench --seeds 7,8,9 --patches 200 --boot 2000 --out results/1345-hunkbench.json`
+
+This is SIMULATED: no model, no real tests, no external data.

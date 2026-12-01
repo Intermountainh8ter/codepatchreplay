@@ -1,0 +1,77 @@
+{
+  "config": {
+    "boot": 2000,
+    "hunks_per_patch": [
+      3,
+      6
+    ],
+    "patches": 200,
+    "seeds": [
+      7,
+      8,
+      9
+    ]
+  },
+  "hunk_set_identity_share_by_edit": {
+    "hunk_add": {
+      "ci95_hi": 0.0,
+      "ci95_lo": 0.0,
+      "mean": 0.0
+    },
+    "hunk_drop": {
+      "ci95_hi": 0.0,
+      "ci95_lo": 0.0,
+      "mean": 0.0
+    },
+    "hunk_reorder": {
+      "ci95_hi": 1.0,
+      "ci95_lo": 1.0,
+      "mean": 1.0
+    },
+    "whitespace_only": {
+      "ci95_hi": 1.0,
+      "ci95_lo": 1.0,
+      "mean": 1.0
+    }
+  },
+  "identity_share_by_edit": {
+    "hunk_add": {
+      "ci95_hi": 0.0,
+      "ci95_lo": 0.0,
+      "mean": 0.0
+    },
+    "hunk_drop": {
+      "ci95_hi": 0.0,
+      "ci95_lo": 0.0,
+      "mean": 0.0
+    },
+    "hunk_reorder": {
+      "ci95_hi": 0.0,
+      "ci95_lo": 0.0,
+      "mean": 0.0
+    },
+    "whitespace_only": {
+      "ci95_hi": 1.0,
+      "ci95_lo": 1.0,
+      "mean": 1.0
+    }
+  },
+  "provenance": {
+    "command": "target/release/codepatchreplay hunkbench --seeds 7,8,9 --patches 200 --boot 2000 --out results/1345-hunkbench.json",
+    "data_sources": [
+      {
+        "license": "MIT",
+        "url": "synthetic: seeded generator in-repo"
+      }
+    ],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9
+    ],
+    "started_at": "2026-12-01T05:53:48Z",
+    "wall_s": 0.119217775
+  },
+  "simulated": true
+}
