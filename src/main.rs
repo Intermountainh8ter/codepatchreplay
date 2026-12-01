@@ -92,6 +92,18 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED strict unified-diff vs search-replace apply success under drift.
+    Editformat {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        files: usize,
+        #[arg(long, default_value_t = 2000)]
+        boot: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Print the version banner and exit.
     Version,
 }
@@ -299,6 +311,54 @@ fn main() -> anyhow::Result<()> {
                 "simulated": true,
                 "config": {"files": files, "seeds": seeds, "boot": boot, "applier_for_top_level_rates": "tolerant"},
                 "apply_outcomes": outcomes,
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded in-process generator", "license": "MIT"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::Editformat { seeds, files, boot, out } => {
+            use codepatchreplay::editformat::{simulate, DRIFTS};
+            use codepatchreplay::oracle::mean_ci;
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let per_seed: Vec<_> = seeds.iter().map(|&s| simulate(s, files)).collect();
+            let mut success = serde_json::Map::new();
+            for (i, d) in DRIFTS.iter().enumerate() {
+                let rate = |sr: bool| -> Vec<f64> {
+                    per_seed.iter().map(|c| (if sr { c[i].1 } else { c[i].0 }) as f64 / files as f64).collect()
+                };
+                let diff: Vec<f64> = rate(true).iter().zip(rate(false)).map(|(a, b)| a - b).collect();
+                let (um, ulo, uhi) = mean_ci(&rate(false), boot, 42);
+                let (sm, slo, shi) = mean_ci(&rate(true), boot, 42);
+                let (dm, dlo, dhi) = mean_ci(&diff, boot, 42);
+                success.insert(
+                    d.to_string(),
+                    serde_json::json!({
+                        "unified_diff": um,
+                        "unified_diff_ci95_lo": ulo,
+                        "unified_diff_ci95_hi": uhi,
+                        "search_replace": sm,
+                        "search_replace_ci95_lo": slo,
+                        "search_replace_ci95_hi": shi,
+                        "search_replace_minus_unified_diff": dm,
+                        "search_replace_minus_unified_diff_ci95_lo": dlo,
+                        "search_replace_minus_unified_diff_ci95_hi": dhi,
+                    }),
+                );
+            }
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"files": files, "seeds": seeds, "boot": boot, "appliers": "strict"},
+                "apply_success": success,
                 "provenance": {
                     "started_at": started_at,
                     "seeds": seeds,

@@ -1,0 +1,87 @@
+{
+  "apply_success": {
+    "crlf_drift": {
+      "search_replace": 0.0,
+      "search_replace_ci95_hi": 0.0,
+      "search_replace_ci95_lo": 0.0,
+      "search_replace_minus_unified_diff": 0.0,
+      "search_replace_minus_unified_diff_ci95_hi": 0.0,
+      "search_replace_minus_unified_diff_ci95_lo": 0.0,
+      "unified_diff": 0.0,
+      "unified_diff_ci95_hi": 0.0,
+      "unified_diff_ci95_lo": 0.0
+    },
+    "line_offset": {
+      "search_replace": 1.0,
+      "search_replace_ci95_hi": 1.0,
+      "search_replace_ci95_lo": 1.0,
+      "search_replace_minus_unified_diff": 1.0,
+      "search_replace_minus_unified_diff_ci95_hi": 1.0,
+      "search_replace_minus_unified_diff_ci95_lo": 1.0,
+      "unified_diff": 0.0,
+      "unified_diff_ci95_hi": 0.0,
+      "unified_diff_ci95_lo": 0.0
+    },
+    "none": {
+      "search_replace": 1.0,
+      "search_replace_ci95_hi": 1.0,
+      "search_replace_ci95_lo": 1.0,
+      "search_replace_minus_unified_diff": 0.0,
+      "search_replace_minus_unified_diff_ci95_hi": 0.0,
+      "search_replace_minus_unified_diff_ci95_lo": 0.0,
+      "unified_diff": 1.0,
+      "unified_diff_ci95_hi": 1.0,
+      "unified_diff_ci95_lo": 1.0
+    },
+    "tab_expansion": {
+      "search_replace": 0.0,
+      "search_replace_ci95_hi": 0.0,
+      "search_replace_ci95_lo": 0.0,
+      "search_replace_minus_unified_diff": 0.0,
+      "search_replace_minus_unified_diff_ci95_hi": 0.0,
+      "search_replace_minus_unified_diff_ci95_lo": 0.0,
+      "unified_diff": 0.0,
+      "unified_diff_ci95_hi": 0.0,
+      "unified_diff_ci95_lo": 0.0
+    },
+    "trailing_ws": {
+      "search_replace": 0.008333333333333333,
+      "search_replace_ci95_hi": 0.02,
+      "search_replace_ci95_lo": 0.0,
+      "search_replace_minus_unified_diff": 0.0,
+      "search_replace_minus_unified_diff_ci95_hi": 0.0,
+      "search_replace_minus_unified_diff_ci95_lo": 0.0,
+      "unified_diff": 0.008333333333333333,
+      "unified_diff_ci95_hi": 0.02,
+      "unified_diff_ci95_lo": 0.0
+    }
+  },
+  "config": {
+    "appliers": "strict",
+    "boot": 1000,
+    "files": 200,
+    "seeds": [
+      7,
+      8,
+      9
+    ]
+  },
+  "provenance": {
+    "command": "target/debug/codepatchreplay editformat --seeds 7,8,9 --files 200 --boot 1000 --out results/1357-editformat.json",
+    "data_sources": [
+      {
+        "license": "MIT",
+        "url": "synthetic: seeded in-process generator"
+      }
+    ],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9
+    ],
+    "started_at": "2026-12-01T06:59:54Z",
+    "wall_s": 0.100415196
+  },
+  "simulated": true
+}

@@ -56,3 +56,22 @@ failure rate below 1.0 under CRLF drift (`strict_failure_rate`).
 Command: `cargo run --locked -q -- patchdrift --seeds 7,8,9 --files 200 --boot 1000 --out results/1352-patchdrift.json`
 
 This is SIMULATED: no model, no real diffs, no external data.
+
+## 2026-12-01T06:59:45Z editformat proposal:89248a418fa66d6cdfbb1643340ccbaa39b8eb37ffa17445a01a8dc77e126130
+
+Hypothesis: with seeds 7, 8, 9 and 200 synthetic files per seed, when 1 to 5
+unrelated lines are inserted above the edit site, a strict exact-block
+search-replace applier succeeds more often than a strict unified-diff applier
+that trusts the stated start line, by at least 0.9 in apply-success rate,
+while under CRLF drift both strict appliers fail and the difference is 0.
+
+Metric: `/apply_success/line_offset/search_replace_minus_unified_diff` in `results/1357-editformat.json`.
+
+Expected: difference at least 0.90 (range 0.9 to 1.0).
+
+Falsifier: a line_offset difference below 0.90, or a CRLF-drift difference
+different from 0.0.
+
+Command: `cargo run --locked -q -- editformat --seeds 7,8,9 --files 200 --boot 1000 --out results/1357-editformat.json`
+
+This is SIMULATED: no model, no real diffs, no external data.

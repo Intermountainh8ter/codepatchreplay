@@ -63,6 +63,15 @@ files per seed, the tolerant applier misplaces 0.0 of CRLF-drifted diffs
 1.0 of them (`/apply_outcomes/crlf_drift/strict_failure_rate`). Results:
 `results/1352-patchdrift.json`.
 
+## editformat (SIMULATED, iter 1357)
+
+`codepatchreplay editformat` compares a strict unified-diff applier (trusts the
+stated start line) with a strict exact-block search-replace applier. With seeds
+7, 8, 9 and 200 files per seed, when 1 to 5 lines are inserted above the edit
+site, search-replace succeeds on 1.0 of files and unified diff on 0.0
+(`/apply_success/line_offset/search_replace_minus_unified_diff` = 1.0); under
+CRLF drift the difference is 0.0. Results: `results/1357-editformat.json`.
+
 ## What is openly deferred (§8)
 
 - No live test runner. The scaffold reads a generations JSONL with
