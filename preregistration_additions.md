@@ -38,3 +38,21 @@ canonical hash.
 Command: `cargo run --locked -q --release -- hunkbench --seeds 7,8,9 --patches 200 --boot 2000 --out results/1345-hunkbench.json`
 
 This is SIMULATED: no model, no real tests, no external data.
+
+## 2026-12-01T06:41:03Z patchdrift proposal:93bbe26d9569c8f5747d4ee1a13e7dc6a22ad859e29e3a41cb23d92d2f6103af
+
+Hypothesis: with seeds 7, 8, 9 and 200 synthetic files per seed, a
+whitespace-tolerant applier that normalises line endings applies CRLF-drifted
+diffs at the correct place every time (misplaced rate at most 0.01), while the
+strict applier fails on every CRLF-drifted file.
+
+Metric: `/apply_outcomes/crlf_drift/misplaced_rate` in `results/1352-patchdrift.json`.
+
+Expected: tolerant misplaced rate under CRLF drift in 0.0 to 0.01.
+
+Falsifier: a tolerant misplaced rate above 0.01 under CRLF drift, or a strict
+failure rate below 1.0 under CRLF drift (`strict_failure_rate`).
+
+Command: `cargo run --locked -q -- patchdrift --seeds 7,8,9 --files 200 --boot 1000 --out results/1352-patchdrift.json`
+
+This is SIMULATED: no model, no real diffs, no external data.

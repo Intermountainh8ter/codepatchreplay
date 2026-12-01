@@ -14,6 +14,7 @@
 
 pub mod hunkbench;
 pub mod oracle;
+pub mod patchdrift;
 
 use rand::SeedableRng;
 use rand_pcg::Pcg64Mcg;

@@ -80,6 +80,18 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED whitespace-drift audit of unified-diff application.
+    Patchdrift {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        files: usize,
+        #[arg(long, default_value_t = 2000)]
+        boot: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Print the version banner and exit.
     Version,
 }
@@ -243,6 +255,57 @@ fn main() -> anyhow::Result<()> {
                     "hardware": "cpu",
                     "wall_s": started.elapsed().as_secs_f64(),
                     "data_sources": [{"url": "synthetic: seeded generator in-repo", "license": "MIT"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::Patchdrift { seeds, files, boot, out } => {
+            use codepatchreplay::oracle::mean_ci;
+            use codepatchreplay::patchdrift::{simulate, DRIFTS};
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let per_seed: Vec<_> = seeds.iter().map(|&s| simulate(s, files)).collect();
+            let mut outcomes = serde_json::Map::new();
+            for (i, d) in DRIFTS.iter().enumerate() {
+                let rate = |tol: bool, k: usize| -> Vec<f64> {
+                    per_seed
+                        .iter()
+                        .map(|c| (if tol { c[i].1[k] } else { c[i].0[k] }) as f64 / files as f64)
+                        .collect()
+                };
+                let mean = |v: &[f64]| mean_ci(v, boot, 42);
+                let (tm, tlo, thi) = mean(&rate(true, 2));
+                let (tf, _, _) = mean(&rate(true, 1));
+                let (sm, _, _) = mean(&rate(false, 2));
+                let (sf, sflo, sfhi) = mean(&rate(false, 1));
+                outcomes.insert(
+                    d.to_string(),
+                    serde_json::json!({
+                        "misplaced_rate": tm,
+                        "misplaced_rate_ci95_lo": tlo,
+                        "misplaced_rate_ci95_hi": thi,
+                        "failure_rate": tf,
+                        "strict_misplaced_rate": sm,
+                        "strict_failure_rate": sf,
+                        "strict_failure_rate_ci95_lo": sflo,
+                        "strict_failure_rate_ci95_hi": sfhi,
+                    }),
+                );
+            }
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"files": files, "seeds": seeds, "boot": boot, "applier_for_top_level_rates": "tolerant"},
+                "apply_outcomes": outcomes,
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded in-process generator", "license": "MIT"}],
                 }
             });
             if let Some(d) = out.parent() {

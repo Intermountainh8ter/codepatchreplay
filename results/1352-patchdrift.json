@@ -1,0 +1,82 @@
+{
+  "apply_outcomes": {
+    "combined": {
+      "failure_rate": 0.0,
+      "misplaced_rate": 0.0,
+      "misplaced_rate_ci95_hi": 0.0,
+      "misplaced_rate_ci95_lo": 0.0,
+      "strict_failure_rate": 1.0,
+      "strict_failure_rate_ci95_hi": 1.0,
+      "strict_failure_rate_ci95_lo": 1.0,
+      "strict_misplaced_rate": 0.0
+    },
+    "crlf_drift": {
+      "failure_rate": 0.0,
+      "misplaced_rate": 0.0,
+      "misplaced_rate_ci95_hi": 0.0,
+      "misplaced_rate_ci95_lo": 0.0,
+      "strict_failure_rate": 1.0,
+      "strict_failure_rate_ci95_hi": 1.0,
+      "strict_failure_rate_ci95_lo": 1.0,
+      "strict_misplaced_rate": 0.0
+    },
+    "none": {
+      "failure_rate": 0.0,
+      "misplaced_rate": 0.0,
+      "misplaced_rate_ci95_hi": 0.0,
+      "misplaced_rate_ci95_lo": 0.0,
+      "strict_failure_rate": 0.0,
+      "strict_failure_rate_ci95_hi": 0.0,
+      "strict_failure_rate_ci95_lo": 0.0,
+      "strict_misplaced_rate": 0.0
+    },
+    "tab_expansion": {
+      "failure_rate": 0.0,
+      "misplaced_rate": 0.0,
+      "misplaced_rate_ci95_hi": 0.0,
+      "misplaced_rate_ci95_lo": 0.0,
+      "strict_failure_rate": 1.0,
+      "strict_failure_rate_ci95_hi": 1.0,
+      "strict_failure_rate_ci95_lo": 1.0,
+      "strict_misplaced_rate": 0.0
+    },
+    "trailing_ws": {
+      "failure_rate": 0.0,
+      "misplaced_rate": 0.0,
+      "misplaced_rate_ci95_hi": 0.0,
+      "misplaced_rate_ci95_lo": 0.0,
+      "strict_failure_rate": 0.9933333333333333,
+      "strict_failure_rate_ci95_hi": 0.995,
+      "strict_failure_rate_ci95_lo": 0.9899999999999999,
+      "strict_misplaced_rate": 0.0
+    }
+  },
+  "config": {
+    "applier_for_top_level_rates": "tolerant",
+    "boot": 1000,
+    "files": 200,
+    "seeds": [
+      7,
+      8,
+      9
+    ]
+  },
+  "provenance": {
+    "command": "target/debug/codepatchreplay patchdrift --seeds 7,8,9 --files 200 --boot 1000 --out results/1352-patchdrift.json",
+    "data_sources": [
+      {
+        "license": "MIT",
+        "url": "synthetic: seeded in-process generator"
+      }
+    ],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9
+    ],
+    "started_at": "2026-12-01T06:41:05Z",
+    "wall_s": 0.289238558
+  },
+  "simulated": true
+}

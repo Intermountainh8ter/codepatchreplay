@@ -53,6 +53,16 @@ seed, the canonical hash flags 0.0 of hunk-reordered patches as identical
 (`/identity_share_by_edit/hunk_reorder/mean`), while an order-insensitive
 hunk-set hash flags 1.0 of them. Results: `results/1345-hunkbench.json`.
 
+## patchdrift (SIMULATED, iter 1352)
+
+`codepatchreplay patchdrift` applies a seeded one-hunk diff to synthetic files
+drifted by CRLF line endings, trailing whitespace, tab expansion or all three,
+with a strict and a whitespace-tolerant applier. With seeds 7, 8, 9 and 200
+files per seed, the tolerant applier misplaces 0.0 of CRLF-drifted diffs
+(`/apply_outcomes/crlf_drift/misplaced_rate`) and the strict applier fails on
+1.0 of them (`/apply_outcomes/crlf_drift/strict_failure_rate`). Results:
+`results/1352-patchdrift.json`.
+
 ## What is openly deferred (§8)
 
 - No live test runner. The scaffold reads a generations JSONL with
