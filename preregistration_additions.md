@@ -75,3 +75,23 @@ different from 0.0.
 Command: `cargo run --locked -q -- editformat --seeds 7,8,9 --files 200 --boot 1000 --out results/1357-editformat.json`
 
 This is SIMULATED: no model, no real diffs, no external data.
+
+## 2026-12-02T10:36:05Z oracle-ladder proposal:2a99a599c7f4def548351fecfcd8c22eb5fd592c8e4739ecdad0ab0085b17575
+
+Hypothesis: with seeds 7, 8, 9, 200 tasks per seed, correct-patch probability
+0.4, original-rung kill probability 0.9 and extra-rung kill probability 0.5, an
+extra test rung with independent kill draws rejects between 0.04 and 0.09 of
+originally passing patches (analytic value about 0.065), and a correlated
+model in which mutants surviving the original rung survive the extra rung with
+probability 0.9 rejects fewer, below 0.03.
+
+Metric: `/rejected_share_independent/mean` in `results/1568-oracle-ladder.json`.
+
+Expected: independent rejected share in 0.04 to 0.09; correlated share lower.
+
+Falsifier: independent rejected share outside 0.04 to 0.09, or correlated
+rejected share not below the independent one.
+
+Command: `cargo run --locked -q -- oracle-ladder --seeds 7,8,9 --tasks 200 --boot 1000 --out results/1568-oracle-ladder.json`
+
+This is SIMULATED: no model, no real patches, no external data.

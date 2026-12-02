@@ -43,6 +43,42 @@ pub fn cell(seed: u64, tasks: usize, p_correct: f64, kill_prob: f64) -> OracleCe
     }
 }
 
+
+/// SIMULATED two-rung oracle ladder. Returns (passing_original, rejected_independent,
+/// rejected_correlated) counts. The correlated model lets a mutant that survived
+/// the original rung survive the extra rung with probability `corr_survive`;
+/// the independent model kills it with probability `extra_kill`.
+pub fn ladder_counts(
+    seed: u64,
+    tasks: usize,
+    p_correct: f64,
+    orig_kill: f64,
+    extra_kill: f64,
+    corr_survive: f64,
+) -> (usize, usize, usize) {
+    let mut rng = Pcg64Mcg::seed_from_u64(seed);
+    let (mut pass, mut rej_ind, mut rej_cor) = (0, 0, 0);
+    for _ in 0..tasks {
+        let correct = rng.gen::<f64>() < p_correct;
+        let survives_orig = correct || rng.gen::<f64>() >= orig_kill;
+        let u_ind = rng.gen::<f64>();
+        let u_cor = rng.gen::<f64>();
+        if !survives_orig {
+            continue;
+        }
+        pass += 1;
+        if !correct {
+            if u_ind < extra_kill {
+                rej_ind += 1;
+            }
+            if u_cor >= corr_survive {
+                rej_cor += 1;
+            }
+        }
+    }
+    (pass, rej_ind, rej_cor)
+}
+
 /// Percentile 95% bootstrap CI over seeds-level values.
 pub fn mean_ci(vals: &[f64], iters: usize, seed: u64) -> (f64, f64, f64) {
     codepatchreplay_boot(vals, iters, seed)
@@ -69,6 +105,21 @@ mod tests {
         let c = cell(2, 500, 0.4, 1.0);
         assert_eq!(c.false_accept_share, 0.0);
         assert_eq!(c.pass_at_1, c.true_pass_at_1);
+    }
+
+    #[test]
+    fn ladder_rejects_only_mutants() {
+        let (pass, ri, rc) = ladder_counts(3, 500, 1.0, 0.9, 0.5, 0.9);
+        assert_eq!((pass, ri, rc), (500, 0, 0));
+        let (pass, ri, rc) = ladder_counts(3, 500, 0.0, 0.0, 1.0, 0.0);
+        assert_eq!((pass, ri, rc), (500, 500, 500));
+    }
+
+    #[test]
+    fn ladder_deterministic_and_bounded() {
+        let a = ladder_counts(7, 200, 0.4, 0.9, 0.5, 0.9);
+        assert_eq!(a, ladder_counts(7, 200, 0.4, 0.9, 0.5, 0.9));
+        assert!(a.1 <= a.0 && a.2 <= a.0);
     }
 
     #[test]

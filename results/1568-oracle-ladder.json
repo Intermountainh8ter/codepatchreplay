@@ -1,0 +1,43 @@
+{
+  "config": {
+    "boot": 1000,
+    "corr_survive": 0.9,
+    "extra_kill": 0.5,
+    "orig_kill": 0.9,
+    "p_correct": 0.4,
+    "seeds": [
+      7,
+      8,
+      9
+    ],
+    "tasks": 200
+  },
+  "provenance": {
+    "command": "target/debug/codepatchreplay oracle-ladder --seeds 7,8,9 --tasks 200 --boot 1000 --out results/1568-oracle-ladder.json",
+    "data_sources": [
+      {
+        "license": "MIT",
+        "url": "synthetic: seeded in-process generator"
+      }
+    ],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9
+    ],
+    "started_at": "2026-12-02T10:36:07Z",
+    "wall_s": 0.00072513
+  },
+  "rejected_share_correlated": {
+    "ci95_hi": 0.034482758620689655,
+    "ci95_lo": 0.009900990099009901,
+    "mean": 0.026288835780129735
+  },
+  "rejected_share_independent": {
+    "ci95_hi": 0.13861386138613863,
+    "ci95_lo": 0.0574712643678161,
+    "mean": 0.1036758848298623
+  },
+  "simulated": true
+}

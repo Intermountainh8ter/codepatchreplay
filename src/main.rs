@@ -104,6 +104,26 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED extra-test rung: share of originally passing patches it rejects.
+    OracleLadder {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        tasks: usize,
+        #[arg(long, default_value_t = 0.4)]
+        p_correct: f64,
+        #[arg(long, default_value_t = 0.9)]
+        orig_kill: f64,
+        #[arg(long, default_value_t = 0.5)]
+        extra_kill: f64,
+        #[arg(long, default_value_t = 0.9)]
+        corr_survive: f64,
+        #[arg(long, default_value_t = 2000)]
+        boot: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// Print the version banner and exit.
     Version,
 }
@@ -359,6 +379,44 @@ fn main() -> anyhow::Result<()> {
                 "simulated": true,
                 "config": {"files": files, "seeds": seeds, "boot": boot, "appliers": "strict"},
                 "apply_success": success,
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded in-process generator", "license": "MIT"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::OracleLadder { seeds, tasks, p_correct, orig_kill, extra_kill, corr_survive, boot, out } => {
+            use codepatchreplay::oracle::{ladder_counts, mean_ci};
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let per_seed: Vec<_> = seeds
+                .iter()
+                .map(|&s| ladder_counts(s, tasks, p_correct, orig_kill, extra_kill, corr_survive))
+                .collect();
+            let share = |sel: fn(&(usize, usize, usize)) -> usize| -> Vec<f64> {
+                per_seed
+                    .iter()
+                    .map(|c| if c.0 == 0 { 0.0 } else { sel(c) as f64 / c.0 as f64 })
+                    .collect()
+            };
+            let summ = |v: &[f64]| {
+                let (m, lo, hi) = mean_ci(v, boot, 42);
+                serde_json::json!({"mean": m, "ci95_lo": lo, "ci95_hi": hi})
+            };
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"tasks": tasks, "seeds": seeds, "boot": boot, "p_correct": p_correct,
+                           "orig_kill": orig_kill, "extra_kill": extra_kill, "corr_survive": corr_survive},
+                "rejected_share_independent": summ(&share(|c| c.1)),
+                "rejected_share_correlated": summ(&share(|c| c.2)),
                 "provenance": {
                     "started_at": started_at,
                     "seeds": seeds,

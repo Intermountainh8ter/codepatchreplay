@@ -72,6 +72,19 @@ site, search-replace succeeds on 1.0 of files and unified diff on 0.0
 (`/apply_success/line_offset/search_replace_minus_unified_diff` = 1.0); under
 CRLF drift the difference is 0.0. Results: `results/1357-editformat.json`.
 
+## oracle-ladder (SIMULATED, iter 1568)
+
+`codepatchreplay oracle-ladder` replays seeded patch sets through an original
+test rung and an extra test rung. With seeds 7, 8, 9, 200 tasks per seed,
+correct-patch probability 0.4, original-rung kill probability 0.9 and
+extra-rung kill probability 0.5, the extra rung with independent kill draws
+rejects 0.1036758848298623 of originally passing patches
+(`/rejected_share_independent/mean`), outside the pre-registered 0.04 to 0.09
+range, so the hypothesis is refuted at these seeds (the analytic value is
+about 0.065; three seeds of 200 tasks are noisy). The correlated model rejects
+0.026288835780129735 (`/rejected_share_correlated/mean`), lower than the
+independent share. Results: `results/1568-oracle-ladder.json`.
+
 ## What is openly deferred (§8)
 
 - No live test runner. The scaffold reads a generations JSONL with
