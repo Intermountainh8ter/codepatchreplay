@@ -19,6 +19,7 @@ pub mod hunkbench;
 pub mod manifestdiff;
 pub mod oracle;
 pub mod patchdrift;
+pub mod targeted_audit;
 
 use rand::SeedableRng;
 use rand_pcg::Pcg64Mcg;

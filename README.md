@@ -45,6 +45,18 @@ pre-registered 0.10 to 0.16 range), and the always-pass row scores pass@1 of
 1.0. With one seed the bootstrap interval over seeds is degenerate; use
 more seeds for a real interval. Results: `results/1058-oracle-audit.json`.
 
+## targeted-audit (SIMULATED, iter 1731)
+
+`codepatchreplay targeted-audit` has a strong verifier label 0.1 of the
+oracle-passing patches, chosen lowest selector score first or uniformly at
+random, at correct-patch probability 0.4 and oracle kill probability 0.9, with
+a Gaussian selector score shifted by mu for correct patches. With seeds 7, 8, 9
+and 20000 patches per seed, random audit minus targeted audit in residual
+false-accept share is 0.026619637409742727 at mu = 1.0
+(`/summary/gap_at_mu_1_0`), above the pre-registered 0.010 to 0.025 range, and
+-0.00047164143978005446 at mu = 0.0 (`/summary/gap_at_mu_0_0`). The gap grows
+with mu (`/summary/gap_by_mu`). Results: `results/1731-targeted-audit.json`.
+
 ## bestofn (SIMULATED, iter 1721)
 
 `codepatchreplay bestofn` draws n attempts per task (n = 1, 2, 4, 8, 16) at

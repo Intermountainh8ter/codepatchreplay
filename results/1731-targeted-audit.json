@@ -1,0 +1,64 @@
+{
+  "config": {
+    "audit_budget": 0.1,
+    "correct_prob": 0.4,
+    "kill_prob": 0.9,
+    "mu_values": [
+      0.0,
+      0.5,
+      1.0,
+      1.5,
+      2.0
+    ],
+    "patches_per_seed": 20000,
+    "seeds": [
+      7,
+      8,
+      9
+    ]
+  },
+  "provenance": {
+    "command": "target/debug/codepatchreplay targeted-audit --seeds 7,8,9 --tasks 20000 --out results/1731-targeted-audit.json",
+    "data_sources": [
+      {
+        "license": "MIT",
+        "url": "synthetic: seeded in-process generator"
+      }
+    ],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9
+    ],
+    "started_at": "2026-12-04T17:26:34Z",
+    "wall_s": 0.16211687
+  },
+  "simulated": true,
+  "summary": {
+    "analytic_residual_random": 0.11739130434782606,
+    "gap_at_mu_0_0": -0.00047164143978005446,
+    "gap_at_mu_1_0": 0.026619637409742727,
+    "gap_by_mu": [
+      -0.00047164143978005446,
+      0.011398855891415482,
+      0.026619637409742727,
+      0.043429825961060486,
+      0.05901721985193573
+    ],
+    "residual_random_by_mu": [
+      0.11846285343358631,
+      0.11846285343358631,
+      0.11846285343358631,
+      0.11846285343358631,
+      0.11846285343358631
+    ],
+    "residual_targeted_by_mu": [
+      0.11893449487336637,
+      0.10706399754217083,
+      0.09184321602384359,
+      0.07503302747252583,
+      0.05944563358165058
+    ]
+  }
+}

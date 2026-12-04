@@ -78,6 +78,16 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED targeted versus random audit of oracle-passing patches.
+    TargetedAudit {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        tasks: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// SIMULATED best-of-n inflation of pass@n under a weak test oracle.
     Bestofn {
         /// Comma-separated seeds.
@@ -536,6 +546,48 @@ fn main() -> anyhow::Result<()> {
                     "manifest_diff": fd as f64 / total,
                     "name_only": fnm as f64 / total,
                     "always_flag": fa as f64 / total,
+                },
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded in-process generator", "license": "MIT"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::TargetedAudit { seeds, tasks, out } => {
+            use codepatchreplay::targeted_audit::{analytic_random, simulate, BUDGET, CORRECT_PROB, KILL_PROB, MUS};
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let ns = seeds.len() as f64;
+            let mut random_mean = vec![];
+            let mut targeted_mean = vec![];
+            let mut gap = vec![];
+            for &mu in MUS.iter() {
+                let runs: Vec<(f64, f64)> = seeds.iter().map(|&s| simulate(s, tasks, mu)).collect();
+                let r = runs.iter().map(|x| x.0).sum::<f64>() / ns;
+                let t = runs.iter().map(|x| x.1).sum::<f64>() / ns;
+                random_mean.push(r);
+                targeted_mean.push(t);
+                gap.push(r - t);
+            }
+            let at1 = MUS.iter().position(|&m| m == 1.0).unwrap();
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"patches_per_seed": tasks, "seeds": seeds, "mu_values": MUS, "correct_prob": CORRECT_PROB, "kill_prob": KILL_PROB, "audit_budget": BUDGET},
+                "summary": {
+                    "residual_random_by_mu": random_mean,
+                    "residual_targeted_by_mu": targeted_mean,
+                    "gap_by_mu": gap,
+                    "gap_at_mu_0_0": gap[0],
+                    "gap_at_mu_1_0": gap[at1],
+                    "analytic_residual_random": analytic_random(),
                 },
                 "provenance": {
                     "started_at": started_at,

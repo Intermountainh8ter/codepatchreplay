@@ -174,3 +174,24 @@ n >= 3, or is monotone in n.
 Command: `cargo run --locked -q -- bestofn --seeds 7,8,9 --tasks 20000 --out results/1721-bestofn-large.json`
 
 This is SIMULATED: no model, no real patches, no external data.
+
+## 2026-12-04T17:26:25Z targeted-audit proposal:70140182ad0bff3559c5a1036109bbb68caf9fc502a7390f1f5c6167d10e6ecd
+
+Hypothesis: with correct-patch probability 0.4, weak-oracle kill probability
+0.9, a Gaussian selector score with mean shift mu for correct patches (unit
+variance), an audit budget of 10% of oracle-passing patches, and seeds 7,8,9
+with 20000 patches per seed, a lowest-score-first audit leaves a residual
+false-accept share about 0.017 below a random audit at mu = 1.0 (analytic:
+random 0.117, targeted 0.100); the gap is about 0 at mu = 0 and grows with mu.
+
+Metric: `/summary/gap_at_mu_1_0` in `results/1731-targeted-audit.json`.
+
+Expected: mean residual false-accept share of random audit minus targeted
+audit at mu = 1.0 is positive, about 0.017 (range 0.010 to 0.025).
+
+Falsifier: gap_at_mu_1_0 outside 0.010 to 0.025, or a gap at mu = 0 whose
+magnitude exceeds 0.005, or a gap that does not increase from mu = 0 to mu = 1.0.
+
+Command: `cargo run --locked -q -- targeted-audit --seeds 7,8,9 --tasks 20000 --out results/1731-targeted-audit.json`
+
+This is SIMULATED: no model, no real patches, no external data.
