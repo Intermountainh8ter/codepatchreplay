@@ -68,6 +68,16 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED manifest comparability: field-wise diff vs name-only vs always-flag.
+    ManifestDiff {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        pairs: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// SIMULATED two-agent pass@1 rank reversal versus test-suite kill strength.
     RankSweep {
         /// Comma-separated seeds.
@@ -462,6 +472,51 @@ fn main() -> anyhow::Result<()> {
                            "kill_b_is_half_of_kill_a": true},
                 "rank_flip_share": share,
                 "mean_pass_at_1_gap_b_minus_a": gap,
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded in-process generator", "license": "MIT"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::ManifestDiff { seeds, pairs, out } => {
+            use codepatchreplay::manifestdiff::{simulate, FIELDS};
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let runs: Vec<_> = seeds.iter().map(|&s| simulate(s, pairs)).collect();
+            let total = (runs.len() * pairs) as f64;
+            let mut detection = serde_json::Map::new();
+            for (i, f) in FIELDS.iter().enumerate() {
+                let d: usize = runs.iter().map(|r| r.0[i].0).sum();
+                let n: usize = runs.iter().map(|r| r.0[i].1).sum();
+                detection.insert(
+                    (*f).into(),
+                    serde_json::json!({
+                        "manifest_diff": d as f64 / total,
+                        "name_only": n as f64 / total,
+                        "always_flag": 1.0,
+                    }),
+                );
+            }
+            let fd: usize = runs.iter().map(|r| r.1 .0).sum();
+            let fnm: usize = runs.iter().map(|r| r.1 .1).sum();
+            let fa: usize = runs.iter().map(|r| r.1 .2).sum();
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"pairs": pairs, "seeds": seeds},
+                "detection_share": detection,
+                "false_flag_share_identical": {
+                    "manifest_diff": fd as f64 / total,
+                    "name_only": fnm as f64 / total,
+                    "always_flag": fa as f64 / total,
+                },
                 "provenance": {
                     "started_at": started_at,
                     "seeds": seeds,

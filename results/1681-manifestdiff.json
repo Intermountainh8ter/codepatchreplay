@@ -1,0 +1,55 @@
+{
+  "config": {
+    "pairs": 200,
+    "seeds": [
+      7,
+      8,
+      9
+    ]
+  },
+  "detection_share": {
+    "chat_template_sha": {
+      "always_flag": 1.0,
+      "manifest_diff": 1.0,
+      "name_only": 0.0
+    },
+    "k": {
+      "always_flag": 1.0,
+      "manifest_diff": 1.0,
+      "name_only": 0.0
+    },
+    "sampling": {
+      "always_flag": 1.0,
+      "manifest_diff": 1.0,
+      "name_only": 0.0
+    },
+    "test_map_sha": {
+      "always_flag": 1.0,
+      "manifest_diff": 1.0,
+      "name_only": 0.0
+    }
+  },
+  "false_flag_share_identical": {
+    "always_flag": 1.0,
+    "manifest_diff": 0.0,
+    "name_only": 0.0
+  },
+  "provenance": {
+    "command": "target/debug/codepatchreplay manifest-diff --seeds 7,8,9 --pairs 200 --out results/1681-manifestdiff.json",
+    "data_sources": [
+      {
+        "license": "MIT",
+        "url": "synthetic: seeded in-process generator"
+      }
+    ],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9
+    ],
+    "started_at": "2026-12-04T12:05:56Z",
+    "wall_s": 0.066171245
+  },
+  "simulated": true
+}

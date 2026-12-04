@@ -115,3 +115,24 @@ Falsifier: a flip share at q=0.9 below 0.90, or a nonzero flip share at q=0.
 Command: `cargo run --locked -q -- rank-sweep --seeds 7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26 --tasks 200 --out results/1666-ranksweep.json`
 
 This is SIMULATED: no model, no real patches, no external data.
+
+## 2026-12-04T12:05:54Z manifestdiff proposal:2fd84c6e2b64323167be1ef797a0248708bfcd78743e290d3c9f97944d6c8c86
+
+Hypothesis: over seeded manifest pairs where exactly one pinned field
+(test_map_sha256_hex, chat_template_sha256_hex, sampling or k) differs while
+the benchmark name is unchanged, a field-wise manifest diff flags every pair as
+non-comparable, a name-only comparator flags none, and on identical pairs the
+diff has a false-flag share of 0.0 against 1.0 for the always-flag comparator.
+
+Metric: `/detection_share/test_map_sha/manifest_diff` in `results/1681-manifestdiff.json`.
+
+Expected: detection share of test-map-only changes by the manifest diff equals
+1.0, name-only comparator 0.0.
+
+Falsifier: a manifest-diff detection share below 1.0 on any single-field
+change, a nonzero false-flag share on identical pairs, or a name-only
+detection share above 0.0 on test-map-only changes.
+
+Command: `cargo run --locked -q -- manifest-diff --seeds 7,8,9 --pairs 200 --out results/1681-manifestdiff.json`
+
+This is SIMULATED: no model, no real patches, no external data.

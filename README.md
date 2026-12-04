@@ -111,3 +111,14 @@ probability 0.45 whose wrong patches are killed with probability q, and B with
 and 200 tasks per seed, B's pass@1 exceeds A's in 1.0 of seeds at q = 0.9
 (`/rank_flip_share/kill_0_9`) and in 0.0 of seeds at q = 0
 (`/rank_flip_share/kill_0`). Results: `results/1666-ranksweep.json`.
+
+## manifest-diff (SIMULATED, iter 1681)
+
+`codepatchreplay manifest-diff` compares two `RunManifest` records field by
+field. With seeds 7, 8, 9 and 200 pairs per seed, where exactly one pinned field
+changes and the benchmark name does not, the manifest diff flags 1.0 of
+test-map-only changes (`/detection_share/test_map_sha/manifest_diff`) and a
+name-only comparator flags 0.0 (`/detection_share/test_map_sha/name_only`). On
+identical pairs the diff false-flags 0.0 and the always-flag comparator 1.0
+(`/false_flag_share_identical/manifest_diff`). Results:
+`results/1681-manifestdiff.json`.

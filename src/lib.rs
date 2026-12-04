@@ -14,6 +14,7 @@
 
 pub mod editformat;
 pub mod hunkbench;
+pub mod manifestdiff;
 pub mod oracle;
 pub mod patchdrift;
 
