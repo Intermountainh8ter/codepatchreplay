@@ -234,3 +234,17 @@ or not below the single-run false-reject rate.
 Command: `cargo run --release --locked -q -- flaky-oracle --seeds 7,8,9 --patches 20000 --out results/1746-flaky-oracle.json`
 
 This is SIMULATED: no model, no real patches, no external data.
+
+## 2026-12-04T19:57:41Z paired-mde-sim proposal:884c3d472a6c85547f61634beeaa737ce3244987b50b9ce0ed080d6dc4b61672
+
+Hypothesis: with 164 tasks, base pass rate 0.5, a two-sided paired bootstrap test at alpha 0.05, and seeds 7, 8, 9, the smallest grid pass-rate gap with power at least 0.80 is between 0.12 and 0.17 at rho = 0.1, and falls by at least 0.02 when rho rises from 0.1 to 0.5.
+
+Metric: `/summary/mde_at_rho_0_1` in `results/1764-paired-mde-sim.json`.
+
+Expected: about 0.15, inside 0.12 to 0.17, and lower at rho = 0.5.
+
+Falsifier: mde_at_rho_0_1 outside 0.12 to 0.17, or mde_at_rho_0_5 not at least 0.02 below mde_at_rho_0_1.
+
+Command: `cargo run --release --locked -q -- paired-mde-sim --seeds 7,8,9 --tasks 164 --trials 1000 --out results/1764-paired-mde-sim.json`
+
+This is SIMULATED: no model, no real patches, no external data. Gap grid 0.02 to 0.30 in steps of 0.01; rho grid 0.1, 0.3, 0.5; 200 bootstrap resamples per trial.

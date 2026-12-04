@@ -108,6 +108,18 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED paired minimum detectable pass-rate gap versus outcome correlation.
+    PairedMdeSim {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 164)]
+        tasks: usize,
+        #[arg(long, default_value_t = 1000)]
+        trials: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// SIMULATED best-of-n inflation of pass@n under a weak test oracle.
     Bestofn {
         /// Comma-separated seeds.
@@ -656,6 +668,42 @@ fn main() -> anyhow::Result<()> {
             if let Some(d) = out.parent() {
                 std::fs::create_dir_all(d)?;
             }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::PairedMdeSim { seeds, tasks, trials, out } => {
+            use codepatchreplay::pairedmde::{gap_grid, mde, power, BASE, BOOT, RHOS, TARGET_POWER};
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let gaps = gap_grid();
+            let mut by_rho = serde_json::Map::new();
+            let mut summary = serde_json::Map::new();
+            for &rho in &RHOS {
+                let powers: Vec<f64> = gaps
+                    .iter()
+                    .map(|&g| seeds.iter().map(|&s| power(s, tasks, trials, g, rho)).sum::<f64>() / seeds.len() as f64)
+                    .collect();
+                let m = mde(&gaps, &powers);
+                let key = format!("{}", rho).replace('.', "_");
+                summary.insert(format!("mde_at_rho_{}", key), serde_json::json!(m));
+                by_rho.insert(key, serde_json::json!({
+                    "rho": rho, "mde": m,
+                    "power_by_gap": gaps.iter().zip(&powers).map(|(g, p)| serde_json::json!({"gap": g, "power": p})).collect::<Vec<_>>(),
+                }));
+            }
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"tasks": tasks, "trials_per_seed": trials, "seeds": seeds, "base_pass_rate": BASE, "alpha": 0.05, "bootstrap_resamples": BOOT, "target_power": TARGET_POWER},
+                "by_rho": by_rho,
+                "summary": summary,
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [],
+                },
+            });
             std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
         }
         Cmd::FlakyOracle { seeds, patches, out } => {

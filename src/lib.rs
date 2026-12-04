@@ -20,6 +20,7 @@ pub mod guardbench;
 pub mod hunkbench;
 pub mod manifestdiff;
 pub mod oracle;
+pub mod pairedmde;
 pub mod patchdrift;
 pub mod targeted_audit;
 

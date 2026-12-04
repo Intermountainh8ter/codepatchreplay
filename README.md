@@ -175,3 +175,14 @@ name-only comparator flags 0.0 (`/detection_share/test_map_sha/name_only`). On
 identical pairs the diff false-flags 0.0 and the always-flag comparator 1.0
 (`/false_flag_share_identical/manifest_diff`). Results:
 `results/1681-manifestdiff.json`.
+
+## paired-mde-sim (SIMULATED, iter 1764)
+
+`codepatchreplay paired-mde-sim` draws paired per-task pass outcomes for two
+models on 164 tasks at base pass rate 0.5, with outcome correlation rho, and
+tests the gap with a two-sided paired bootstrap at alpha 0.05. With seeds 7, 8,
+9 and 1000 trials per seed, the smallest grid gap with power at least 0.80 is
+0.15 at rho = 0.1 (`/summary/mde_at_rho_0_1`, inside the pre-registered 0.12 to
+0.17 range), 0.13 at rho = 0.3 (`/summary/mde_at_rho_0_3`) and 0.12 at rho = 0.5
+(`/summary/mde_at_rho_0_5`), a fall of 0.03 from rho = 0.1 to 0.5. Results:
+`results/1764-paired-mde-sim.json`.
