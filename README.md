@@ -45,6 +45,15 @@ pre-registered 0.10 to 0.16 range), and the always-pass row scores pass@1 of
 1.0. With one seed the bootstrap interval over seeds is degenerate; use
 more seeds for a real interval. Results: `results/1058-oracle-audit.json`.
 
+## bestofn (SIMULATED, iter 1721)
+
+`codepatchreplay bestofn` draws n attempts per task (n = 1, 2, 4, 8, 16) at
+correct-patch probability 0.4 and oracle kill probability 0.9, and reports
+oracle pass@n minus true pass@n. With seeds 7, 8, 9 and 20000 tasks per seed,
+the mean inflation peaks at n = 2 (`/summary/peak_inflation_n`), at
+0.06816666666666667 versus 0.06093333333333333 at n = 1 and 0.0438 at n = 4
+(`/summary/inflation_by_n`). Results: `results/1721-bestofn-large.json`.
+
 ## guardbench (SIMULATED, iter 1716)
 
 `codepatchreplay guardbench` pairs a deletion patch with a guard-wrapped patch

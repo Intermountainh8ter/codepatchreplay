@@ -78,6 +78,16 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED best-of-n inflation of pass@n under a weak test oracle.
+    Bestofn {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        tasks: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// SIMULATED delete-versus-guard patch audit of a test oracle.
     Guardbench {
         /// Comma-separated seeds.
@@ -526,6 +536,48 @@ fn main() -> anyhow::Result<()> {
                     "manifest_diff": fd as f64 / total,
                     "name_only": fnm as f64 / total,
                     "always_flag": fa as f64 / total,
+                },
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded in-process generator", "license": "MIT"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::Bestofn { seeds, tasks, out } => {
+            use codepatchreplay::bestofn::{analytic_inflation, simulate, CORRECT_PROB, KILL_PROB, NS};
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let runs: Vec<_> = seeds.iter().map(|&s| simulate(s, tasks)).collect();
+            let ns = seeds.len() as f64;
+            let t = tasks as f64;
+            let per_seed: Vec<Vec<f64>> = runs.iter().map(|r| r.iter().map(|&(a, b)| (b as f64 - a as f64) / t).collect()).collect();
+            let mean: Vec<f64> = (0..NS.len()).map(|i| per_seed.iter().map(|p| p[i]).sum::<f64>() / ns).collect();
+            let mut peak = 0;
+            for i in 1..NS.len() {
+                if mean[i] > mean[peak] {
+                    peak = i;
+                }
+            }
+            let mean_true: Vec<f64> = (0..NS.len()).map(|i| runs.iter().map(|r| r[i].0 as f64 / t).sum::<f64>() / ns).collect();
+            let mean_oracle: Vec<f64> = (0..NS.len()).map(|i| runs.iter().map(|r| r[i].1 as f64 / t).sum::<f64>() / ns).collect();
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"tasks": tasks, "seeds": seeds, "n_values": NS, "correct_prob": CORRECT_PROB, "kill_prob": KILL_PROB},
+                "per_seed": {"inflation_by_n": per_seed},
+                "summary": {
+                    "inflation_by_n": mean,
+                    "true_pass_at_n": mean_true,
+                    "oracle_pass_at_n": mean_oracle,
+                    "analytic_inflation_by_n": NS.iter().map(|&n| analytic_inflation(n)).collect::<Vec<_>>(),
+                    "peak_inflation_n": NS[peak],
                 },
                 "provenance": {
                     "started_at": started_at,

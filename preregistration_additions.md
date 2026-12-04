@@ -155,3 +155,22 @@ separating less than 1.0 of guard patches from deletions.
 Command: `cargo run --locked -q -- guardbench --seeds 7,8,9 --tasks 200 --out results/1716-guardbench.json`
 
 This is SIMULATED: no model, no real patches, no external data.
+
+## 2026-12-04T16:31:04Z bestofn-large proposal:8805b923fe2cf9182ea19d45aba1a41b93a47e28acbb69b12bdfbc42eaae9ffc
+
+Hypothesis: with correct-patch probability 0.4 and oracle kill probability
+0.9, over seeds 7,8,9 and 20000 tasks per seed, the mean inflation (oracle
+pass@n minus true pass@n) for n = 1, 2, 4, 8, 16 peaks at n = 2 (analytic
+0.0684 versus 0.06 at n = 1 and 0.0446 at n = 4) and shrinks toward zero by
+n = 16.
+
+Metric: `/summary/peak_inflation_n` in `results/1721-bestofn-large.json`.
+
+Expected: peak_inflation_n equals 2.
+
+Falsifier: the mean inflation across the three seeds peaks at n = 1 or at
+n >= 3, or is monotone in n.
+
+Command: `cargo run --locked -q -- bestofn --seeds 7,8,9 --tasks 20000 --out results/1721-bestofn-large.json`
+
+This is SIMULATED: no model, no real patches, no external data.
