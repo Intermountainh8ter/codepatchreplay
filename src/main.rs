@@ -108,6 +108,16 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED judge with zero self-preference: naive own-pick test versus both-wrong-pairs control.
+    JudgeControlSim {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        trials: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// SIMULATED paired minimum detectable pass-rate gap versus outcome correlation.
     PairedMdeSim {
         /// Comma-separated seeds.
@@ -726,6 +736,39 @@ fn main() -> anyhow::Result<()> {
                 "simulated": true,
                 "config": {"patches_per_seed": patches, "seeds": seeds, "correct_prob": CORRECT_PROB, "kill_prob": KILL_PROB, "flip_prob": FLIP_PROB, "reruns": R},
                 "rules": rules,
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded in-process generator", "license": "MIT"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::JudgeControlSim { seeds, trials, out } => {
+            use codepatchreplay::judgecontrol::{analytic_own_share, simulate, JUDGE_ACC, NS, OTHER_ACC, OWN_ACC};
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let runs: Vec<_> = seeds.iter().map(|&s| simulate(s, trials)).collect();
+            let ns = seeds.len() as f64;
+            let mut summary = serde_json::Map::new();
+            for (i, n) in NS.iter().enumerate() {
+                let naive = runs.iter().map(|r| r[i].0).sum::<f64>() / ns;
+                let ctrl = runs.iter().map(|r| r[i].1).sum::<f64>() / ns;
+                summary.insert(format!("naive_false_flag_rate_n{n}"), serde_json::json!(naive));
+                summary.insert(format!("control_false_flag_rate_n{n}"), serde_json::json!(ctrl));
+            }
+            summary.insert("analytic_own_pick_share".into(), serde_json::json!(analytic_own_share()));
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"trials_per_seed": trials, "seeds": seeds, "n_values": NS, "own_accuracy": OWN_ACC, "other_accuracy": OTHER_ACC, "judge_accuracy": JUDGE_ACC, "true_self_preference": 0.0, "alpha": 0.05},
+                "per_seed": {"naive_and_control_by_n": runs},
+                "summary": summary,
                 "provenance": {
                     "started_at": started_at,
                     "seeds": seeds,

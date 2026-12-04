@@ -186,3 +186,15 @@ tests the gap with a two-sided paired bootstrap at alpha 0.05. With seeds 7, 8,
 0.17 range), 0.13 at rho = 0.3 (`/summary/mde_at_rho_0_3`) and 0.12 at rho = 0.5
 (`/summary/mde_at_rho_0_5`), a fall of 0.03 from rho = 0.1 to 0.5. Results:
 `results/1764-paired-mde-sim.json`.
+
+## judge-control-sim (SIMULATED, iter 1767)
+
+`codepatchreplay judge-control-sim` simulates a judge with zero self-preference
+that picks the correct response with probability 0.9 when exactly one of two
+is correct and picks at random otherwise, comparing an own model of accuracy
+0.6 with another of accuracy 0.5. With seeds 7, 8, 9 and 2000 trials per seed,
+a two-sided z test of own-pick share against 0.5 flags self-preference in
+0.7223333333333333 of trials at n = 1000 (`/summary/naive_false_flag_rate_n1000`),
+inside the pre-registered 0.5 to 0.9 range, while the test restricted to
+both-wrong pairs flags 0.04650000000000001 of trials
+(`/summary/control_false_flag_rate_n1000`). Results: `results/1767-judge-control-sim.json`.

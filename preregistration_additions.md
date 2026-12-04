@@ -248,3 +248,17 @@ Falsifier: mde_at_rho_0_1 outside 0.12 to 0.17, or mde_at_rho_0_5 not at least 0
 Command: `cargo run --release --locked -q -- paired-mde-sim --seeds 7,8,9 --tasks 164 --trials 1000 --out results/1764-paired-mde-sim.json`
 
 This is SIMULATED: no model, no real patches, no external data. Gap grid 0.02 to 0.30 in steps of 0.01; rho grid 0.1, 0.3, 0.5; 200 bootstrap resamples per trial.
+
+## 2026-12-04T20:28:52Z judge-control-sim proposal:8f221dfeaf6c666fe896a12e036c96beafbda95c41f734a67e7081854223a1d3
+
+Hypothesis: with own-model accuracy 0.6, other-model accuracy 0.5 (independent), a judge that picks the correct response with probability 0.9 when exactly one is correct and picks at random otherwise (true self-preference zero), n = 1000 pairs, a two-sided z test of own-pick share against 0.5 at alpha 0.05, and seeds 7, 8, 9, the naive test flags self-preference in between 0.5 and 0.9 of trials, while the test restricted to both-wrong pairs flags in between 0.03 and 0.08 of trials.
+
+Metric: `/summary/naive_false_flag_rate_n1000` in `results/1767-judge-control-sim.json`.
+
+Expected: about 0.7, inside 0.5 to 0.9; control-test rate (`/summary/control_false_flag_rate_n1000`) about 0.05.
+
+Falsifier: naive_false_flag_rate_n1000 outside 0.5 to 0.9, or control_false_flag_rate_n1000 outside 0.03 to 0.08.
+
+Command: `cargo run --release --locked -q -- judge-control-sim --seeds 7,8,9 --trials 2000 --out results/1767-judge-control-sim.json`
+
+This is SIMULATED: no model, no real judge, no external data. n grid 100, 300, 1000, 3000.
