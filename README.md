@@ -57,6 +57,18 @@ false-accept share is 0.026619637409742727 at mu = 1.0
 -0.00047164143978005446 at mu = 0.0 (`/summary/gap_at_mu_0_0`). The gap grows
 with mu (`/summary/gap_by_mu`). Results: `results/1731-targeted-audit.json`.
 
+## flaky-oracle (SIMULATED, iter 1746)
+
+`codepatchreplay flaky-oracle` grades correct patches with a test oracle that
+fails each run with probability 0.15 on identical code, and incorrect patches
+that pass each run with probability 0.1 (oracle kill probability 0.9), at
+correct-patch probability 0.4. With seeds 7, 8, 9 and 20000 patches per seed,
+accepting by majority of 3 reruns gives a false-reject rate of
+0.06189250482191366 (`/rules/majority_r3/false_reject_rate`) versus
+0.15124118557509572 for a single run (`/rules/single/false_reject_rate`), at a
+false-accept rate of 0.028171573529019566 versus 0.10069391044889929. Pass-all-3
+raises false-reject to 0.39002618966211494. Results: `results/1746-flaky-oracle.json`.
+
 ## audit-size (SIMULATED, iter 1741)
 
 `codepatchreplay audit-size` draws audits of n oracle-passing patches from a

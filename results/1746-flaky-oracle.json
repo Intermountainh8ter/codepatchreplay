@@ -1,0 +1,58 @@
+{
+  "config": {
+    "correct_prob": 0.4,
+    "flip_prob": 0.15,
+    "kill_prob": 0.9,
+    "patches_per_seed": 20000,
+    "reruns": 3,
+    "seeds": [
+      7,
+      8,
+      9
+    ]
+  },
+  "provenance": {
+    "command": "target/release/codepatchreplay flaky-oracle --seeds 7,8,9 --patches 20000 --out results/1746-flaky-oracle.json",
+    "data_sources": [
+      {
+        "license": "MIT",
+        "url": "synthetic: seeded in-process generator"
+      }
+    ],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9
+    ],
+    "started_at": "2026-12-04T18:35:32Z",
+    "wall_s": 0.003065559
+  },
+  "rules": {
+    "all_r3": {
+      "analytic_false_accept_rate": 0.0009999999999999994,
+      "analytic_false_reject_rate": 0.3858750000000001,
+      "false_accept_rate": 0.0009429126515680585,
+      "false_reject_rate": 0.39002618966211494
+    },
+    "any_r3": {
+      "analytic_false_accept_rate": 0.2709999999999999,
+      "analytic_false_reject_rate": 0.0033749999999999995,
+      "false_accept_rate": 0.2729932974346567,
+      "false_reject_rate": 0.0037201342281961316
+    },
+    "majority_r3": {
+      "analytic_false_accept_rate": 0.027999999999999987,
+      "analytic_false_reject_rate": 0.060749999999999985,
+      "false_accept_rate": 0.028171573529019566,
+      "false_reject_rate": 0.06189250482191366
+    },
+    "single": {
+      "analytic_false_accept_rate": 0.09999999999999998,
+      "analytic_false_reject_rate": 0.15,
+      "false_accept_rate": 0.10069391044889929,
+      "false_reject_rate": 0.15124118557509572
+    }
+  },
+  "simulated": true
+}

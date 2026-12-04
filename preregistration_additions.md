@@ -214,3 +214,23 @@ Falsifier: the smallest grid n with mean half-width at most 0.05 falls outside
 Command: `cargo run --locked -q --release -- audit-size --seeds 7,8,9 --trials 2000 --out results/1741-audit-size.json`
 
 This is SIMULATED: no model, no real patches, no external data.
+
+## 2026-12-04T18:35:25Z flaky-oracle proposal:efa73bd7cac22aacb0b44415e46d832ec9391c7c55d6840dfae214cc914019f6
+
+Hypothesis: at correct-patch probability 0.4, per-run flip probability q = 0.15
+on correct patches (each run fails independently) and per-run pass probability
+0.1 on incorrect patches (oracle kill probability 0.9), accepting by majority of
+r = 3 reruns gives a false-reject rate of correct patches near
+3q^2(1-q)+q^3 = 0.0608, versus 0.15 for a single run; pass-all-3 raises
+false-reject to about 0.386.
+
+Metric: `/rules/majority_r3/false_reject_rate` in `results/1746-flaky-oracle.json`.
+
+Expected: falls to about 0.061, below the single-run rate of about 0.15 (range 0.05 to 0.07).
+
+Falsifier: mean majority_r3 false-reject rate over seeds outside 0.05 to 0.07,
+or not below the single-run false-reject rate.
+
+Command: `cargo run --release --locked -q -- flaky-oracle --seeds 7,8,9 --patches 20000 --out results/1746-flaky-oracle.json`
+
+This is SIMULATED: no model, no real patches, no external data.

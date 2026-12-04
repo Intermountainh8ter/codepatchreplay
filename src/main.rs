@@ -98,6 +98,16 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED flaky test oracle: accept rules versus false-reject and false-accept.
+    FlakyOracle {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 2000)]
+        patches: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// SIMULATED best-of-n inflation of pass@n under a weak test oracle.
     Bestofn {
         /// Comma-separated seeds.
@@ -634,6 +644,40 @@ fn main() -> anyhow::Result<()> {
                     "coverage_by_n": cov_by_n,
                     "min_n_halfwidth_le_0_05": min_n,
                 },
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded in-process generator", "license": "MIT"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::FlakyOracle { seeds, patches, out } => {
+            use codepatchreplay::flakyoracle::{analytic, simulate, CORRECT_PROB, FLIP_PROB, KILL_PROB, R, RULES};
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let runs: Vec<_> = seeds.iter().map(|&s| simulate(s, patches)).collect();
+            let ns = seeds.len() as f64;
+            let mut rules = serde_json::Map::new();
+            for (i, r) in RULES.iter().enumerate() {
+                let fr = runs.iter().map(|x| x[i].0).sum::<f64>() / ns;
+                let fa = runs.iter().map(|x| x[i].1).sum::<f64>() / ns;
+                let (afr, afa) = analytic(r);
+                rules.insert(r.to_string(), serde_json::json!({
+                    "false_reject_rate": fr, "false_accept_rate": fa,
+                    "analytic_false_reject_rate": afr, "analytic_false_accept_rate": afa,
+                }));
+            }
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"patches_per_seed": patches, "seeds": seeds, "correct_prob": CORRECT_PROB, "kill_prob": KILL_PROB, "flip_prob": FLIP_PROB, "reruns": R},
+                "rules": rules,
                 "provenance": {
                     "started_at": started_at,
                     "seeds": seeds,
