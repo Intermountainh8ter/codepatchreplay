@@ -1,0 +1,85 @@
+{
+  "config": {
+    "pairs_per_trial": 1000,
+    "seeds": [
+      7,
+      8,
+      9
+    ],
+    "signal_accuracy": 0.85,
+    "trials_per_seed": 2000
+  },
+  "per_seed": {
+    "consistency_accuracy_by_judge_biased_signal_position": [
+      [
+        [
+          1.0,
+          0.4999735
+        ],
+        [
+          0.7451545,
+          0.850296
+        ],
+        [
+          0.0,
+          0.4992775
+        ]
+      ],
+      [
+        [
+          1.0,
+          0.500277
+        ],
+        [
+          0.7452035,
+          0.850064
+        ],
+        [
+          0.0,
+          0.499991
+        ]
+      ],
+      [
+        [
+          1.0,
+          0.500174
+        ],
+        [
+          0.745132,
+          0.8500435
+        ],
+        [
+          0.0,
+          0.50024
+        ]
+      ]
+    ]
+  },
+  "provenance": {
+    "command": "target/release/codepatchreplay judge-consistency-sim --seeds 7,8,9 --trials 2000 --out results/1769-judge-consistency-sim.json",
+    "data_sources": [
+      {
+        "license": "MIT",
+        "url": "synthetic: seeded in-process generator"
+      }
+    ],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9
+    ],
+    "started_at": "2026-12-04T20:41:29Z",
+    "wall_s": 0.057722056
+  },
+  "simulated": true,
+  "summary": {
+    "analytic_signal_consistency": 0.7449999999999999,
+    "biased_judge_accuracy": 0.5001414999999999,
+    "biased_judge_consistency": 1.0,
+    "position_judge_accuracy": 0.4998361666666667,
+    "position_judge_consistency": 0.0,
+    "signal_judge_accuracy": 0.8501344999999999,
+    "signal_judge_consistency": 0.7451633333333333
+  }
+}

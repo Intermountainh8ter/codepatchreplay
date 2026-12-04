@@ -198,3 +198,17 @@ a two-sided z test of own-pick share against 0.5 flags self-preference in
 inside the pre-registered 0.5 to 0.9 range, while the test restricted to
 both-wrong pairs flags 0.04650000000000001 of trials
 (`/summary/control_false_flag_rate_n1000`). Results: `results/1767-judge-control-sim.json`.
+
+## judge-consistency-sim (SIMULATED, iter 1769)
+
+`codepatchreplay judge-consistency-sim` compares order-swap consistency and
+accuracy for three simulated judges on 1000 pairs per trial: a deterministic
+content-biased judge that picks the longer patch, a noisy judge that picks the
+correct patch with probability 0.85 on each call, and a position-biased judge.
+With seeds 7, 8, 9 and 2000 trials per seed, the content-biased judge has
+consistency 1.0 (`/summary/biased_judge_consistency`) at accuracy
+0.5001414999999999 (`/summary/biased_judge_accuracy`), while the noisy
+true-signal judge has consistency 0.7451633333333333
+(`/summary/signal_judge_consistency`, inside the pre-registered 0.72 to 0.77
+range) at accuracy 0.8501344999999999. Ranking by consistency puts the worse
+judge first. Results: `results/1769-judge-consistency-sim.json`.

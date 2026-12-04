@@ -262,3 +262,17 @@ Falsifier: naive_false_flag_rate_n1000 outside 0.5 to 0.9, or control_false_flag
 Command: `cargo run --release --locked -q -- judge-control-sim --seeds 7,8,9 --trials 2000 --out results/1767-judge-control-sim.json`
 
 This is SIMULATED: no model, no real judge, no external data. n grid 100, 300, 1000, 3000.
+
+## 2026-12-04T20:41:20Z judge-consistency-sim proposal:e470a6f03abde72ea5e4b69b36afe4b1bd4c9c2c4d0d360a8420fd8140036e40
+
+Hypothesis: with 1000 pairs per trial, a deterministic content-biased judge that ignores correctness (picks the longer patch, length independent of correctness) has order-swap consistency 1.0 and accuracy between 0.45 and 0.55, while a true-signal judge that picks the correct patch with probability 0.85 independently on each call has accuracy between 0.83 and 0.87 and order-swap consistency between 0.72 and 0.77, i.e. lower than the content-biased judge; ranking judges by consistency therefore puts the worse judge first. Seeds 7, 8, 9.
+
+Metric: `/summary/signal_judge_consistency` in `results/1769-judge-consistency-sim.json`.
+
+Expected: about 0.745, inside 0.72 to 0.77; content-biased judge consistency 1.0 with accuracy about 0.5.
+
+Falsifier: signal_judge_consistency outside 0.72 to 0.77, or content-biased judge accuracy (`/summary/biased_judge_accuracy`) outside 0.45 to 0.55, or content-biased consistency below signal-judge consistency.
+
+Command: `cargo run --release --locked -q -- judge-consistency-sim --seeds 7,8,9 --trials 2000 --out results/1769-judge-consistency-sim.json`
+
+This is SIMULATED: no model, no real judge, no external data. A position-biased judge (always picks the first slot) is a third row.

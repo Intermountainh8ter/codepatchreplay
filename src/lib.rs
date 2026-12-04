@@ -15,6 +15,7 @@
 pub mod auditsize;
 pub mod editformat;
 pub mod flakyoracle;
+pub mod judgeconsistency;
 pub mod judgecontrol;
 pub mod bestofn;
 pub mod guardbench;

@@ -108,6 +108,16 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED judges: order-swap consistency versus accuracy.
+    JudgeConsistencySim {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        trials: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// SIMULATED judge with zero self-preference: naive own-pick test versus both-wrong-pairs control.
     JudgeControlSim {
         /// Comma-separated seeds.
@@ -736,6 +746,41 @@ fn main() -> anyhow::Result<()> {
                 "simulated": true,
                 "config": {"patches_per_seed": patches, "seeds": seeds, "correct_prob": CORRECT_PROB, "kill_prob": KILL_PROB, "flip_prob": FLIP_PROB, "reruns": R},
                 "rules": rules,
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded in-process generator", "license": "MIT"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::JudgeConsistencySim { seeds, trials, out } => {
+            use codepatchreplay::judgeconsistency::{analytic_signal_consistency, simulate, PAIRS, SIGNAL_ACC};
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let runs: Vec<_> = seeds.iter().map(|&s| simulate(s, trials)).collect();
+            let ns = seeds.len() as f64;
+            let m = |j: usize, f: fn(&codepatchreplay::judgeconsistency::Row) -> f64| runs.iter().map(|r| f(&r[j])).sum::<f64>() / ns;
+            let per_seed: Vec<Vec<[f64; 2]>> = runs.iter().map(|r| r.iter().map(|x| [x.consistency, x.accuracy]).collect()).collect();
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"trials_per_seed": trials, "seeds": seeds, "pairs_per_trial": PAIRS, "signal_accuracy": SIGNAL_ACC},
+                "per_seed": {"consistency_accuracy_by_judge_biased_signal_position": per_seed},
+                "summary": {
+                    "biased_judge_consistency": m(0, |r| r.consistency),
+                    "biased_judge_accuracy": m(0, |r| r.accuracy),
+                    "signal_judge_consistency": m(1, |r| r.consistency),
+                    "signal_judge_accuracy": m(1, |r| r.accuracy),
+                    "position_judge_consistency": m(2, |r| r.consistency),
+                    "position_judge_accuracy": m(2, |r| r.accuracy),
+                    "analytic_signal_consistency": analytic_signal_consistency(),
+                },
                 "provenance": {
                     "started_at": started_at,
                     "seeds": seeds,
