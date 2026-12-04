@@ -95,3 +95,23 @@ rejected share not below the independent one.
 Command: `cargo run --locked -q -- oracle-ladder --seeds 7,8,9 --tasks 200 --boot 1000 --out results/1568-oracle-ladder.json`
 
 This is SIMULATED: no model, no real patches, no external data.
+
+## 2026-12-04T11:01:27Z rank-sweep proposal:59260535770b88d0fce0c98c9b5b4dbcbe162714b0ac4f52f08bdf18cede911c
+
+Hypothesis: with seeds 7 to 26, 200 tasks per seed, agent A true-correct
+probability 0.45 whose wrong patches are killed with probability q, and agent B
+true-correct probability 0.40 whose wrong patches are killed with probability
+q/2, the share of seeds in which B's pass@1 exceeds A's (a rank flip against
+true correctness) is at least 0.90 at q = 0.9, and is 0.0 at q = 0 (both pass
+everything, a tie, not a flip).
+
+Metric: `/rank_flip_share/kill_0_9` in `results/1666-ranksweep.json`.
+
+Expected: flip share at q=0.9 in 0.90 to 1.0 (analytic pass@1 gap about 0.22 in
+B's favour).
+
+Falsifier: a flip share at q=0.9 below 0.90, or a nonzero flip share at q=0.
+
+Command: `cargo run --locked -q -- rank-sweep --seeds 7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26 --tasks 200 --out results/1666-ranksweep.json`
+
+This is SIMULATED: no model, no real patches, no external data.

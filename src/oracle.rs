@@ -79,6 +79,22 @@ pub fn ladder_counts(
     (pass, rej_ind, rej_cor)
 }
 
+/// SIMULATED two-agent rank check. Agent A (`pa`, kill `qa`) uses `seed`, agent B
+/// (`pb`, kill `qb`) uses an independent stream `seed + 1_000_003`. Returns
+/// (pass_a, pass_b, correct_a, correct_b).
+pub fn rank_counts(
+    seed: u64,
+    tasks: usize,
+    pa: f64,
+    qa: f64,
+    pb: f64,
+    qb: f64,
+) -> (usize, usize, usize, usize) {
+    let (pass_a, cor_a) = simulate_counts(seed, tasks, pa, qa);
+    let (pass_b, cor_b) = simulate_counts(seed + 1_000_003, tasks, pb, qb);
+    (pass_a, pass_b, cor_a, cor_b)
+}
+
 /// Percentile 95% bootstrap CI over seeds-level values.
 pub fn mean_ci(vals: &[f64], iters: usize, seed: u64) -> (f64, f64, f64) {
     codepatchreplay_boot(vals, iters, seed)
@@ -120,6 +136,19 @@ mod tests {
         let a = ladder_counts(7, 200, 0.4, 0.9, 0.5, 0.9);
         assert_eq!(a, ladder_counts(7, 200, 0.4, 0.9, 0.5, 0.9));
         assert!(a.1 <= a.0 && a.2 <= a.0);
+    }
+
+    #[test]
+    fn rank_tie_when_nothing_is_killed() {
+        let (pa, pb, _, _) = rank_counts(5, 200, 0.45, 0.0, 0.40, 0.0);
+        assert_eq!((pa, pb), (200, 200));
+    }
+
+    #[test]
+    fn rank_deterministic_and_flips_at_high_kill() {
+        let a = rank_counts(7, 200, 0.45, 0.9, 0.40, 0.45);
+        assert_eq!(a, rank_counts(7, 200, 0.45, 0.9, 0.40, 0.45));
+        assert!(a.1 > a.0);
     }
 
     #[test]

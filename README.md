@@ -102,3 +102,12 @@ suite of pre-registered audit crates.
 ## License
 
 MIT.
+
+## rank-sweep (SIMULATED, iter 1666)
+
+`codepatchreplay rank-sweep` compares two simulated agents: A with true-correct
+probability 0.45 whose wrong patches are killed with probability q, and B with
+0.40 whose wrong patches are killed with probability q/2. With seeds 7 to 26
+and 200 tasks per seed, B's pass@1 exceeds A's in 1.0 of seeds at q = 0.9
+(`/rank_flip_share/kill_0_9`) and in 0.0 of seeds at q = 0
+(`/rank_flip_share/kill_0`). Results: `results/1666-ranksweep.json`.

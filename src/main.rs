@@ -68,6 +68,16 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED two-agent pass@1 rank reversal versus test-suite kill strength.
+    RankSweep {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        tasks: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// SIMULATED hunk-edit audit of the patch-identity matcher.
     Hunkbench {
         /// Comma-separated seeds.
@@ -417,6 +427,41 @@ fn main() -> anyhow::Result<()> {
                            "orig_kill": orig_kill, "extra_kill": extra_kill, "corr_survive": corr_survive},
                 "rejected_share_independent": summ(&share(|c| c.1)),
                 "rejected_share_correlated": summ(&share(|c| c.2)),
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded in-process generator", "license": "MIT"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::RankSweep { seeds, tasks, out } => {
+            use codepatchreplay::oracle::rank_counts;
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let (pa, pb) = (0.45, 0.40);
+            let mut share = serde_json::Map::new();
+            let mut gap = serde_json::Map::new();
+            for (key, q) in [("kill_0", 0.0), ("kill_0_5", 0.5), ("kill_0_9", 0.9)] {
+                let runs: Vec<_> = seeds.iter().map(|&s| rank_counts(s, tasks, pa, q, pb, q / 2.0)).collect();
+                let n = runs.len() as f64;
+                let flips = runs.iter().filter(|r| r.1 > r.0).count() as f64;
+                let mean_gap = runs.iter().map(|r| (r.1 as f64 - r.0 as f64) / tasks as f64).sum::<f64>() / n;
+                share.insert(key.into(), (flips / n).into());
+                gap.insert(key.into(), mean_gap.into());
+            }
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"tasks": tasks, "seeds": seeds, "p_correct_a": pa, "p_correct_b": pb,
+                           "kill_b_is_half_of_kill_a": true},
+                "rank_flip_share": share,
+                "mean_pass_at_1_gap_b_minus_a": gap,
                 "provenance": {
                     "started_at": started_at,
                     "seeds": seeds,
