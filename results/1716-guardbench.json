@@ -1,0 +1,51 @@
+{
+  "config": {
+    "guard_fail_prob": 0.05,
+    "guard_share": 0.3,
+    "seeds": [
+      7,
+      8,
+      9
+    ],
+    "tasks": 200
+  },
+  "per_seed": {
+    "guard_pairs": [
+      75,
+      60,
+      52
+    ],
+    "hunk_check_separation_rate": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "oracle_equal_rank_rate": [
+      0.9733333333333334,
+      0.9833333333333333,
+      0.9615384615384616
+    ]
+  },
+  "provenance": {
+    "command": "target/debug/codepatchreplay guardbench --seeds 7,8,9 --tasks 200 --out results/1716-guardbench.json",
+    "data_sources": [
+      {
+        "license": "MIT",
+        "url": "synthetic: seeded in-process generator"
+      }
+    ],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9
+    ],
+    "started_at": "2026-12-04T15:56:36Z",
+    "wall_s": 0.003037883
+  },
+  "simulated": true,
+  "summary": {
+    "hunk_check_separation_rate": 1.0,
+    "oracle_equal_rank_rate": 0.9727350427350427
+  }
+}

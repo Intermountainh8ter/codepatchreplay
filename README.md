@@ -45,6 +45,16 @@ pre-registered 0.10 to 0.16 range), and the always-pass row scores pass@1 of
 1.0. With one seed the bootstrap interval over seeds is degenerate; use
 more seeds for a real interval. Results: `results/1058-oracle-audit.json`.
 
+## guardbench (SIMULATED, iter 1716)
+
+`codepatchreplay guardbench` pairs a deletion patch with a guard-wrapped patch
+that keeps the old lines, at guard share 0.3 and a 0.05 chance that the test
+oracle fails the guard. With seeds 7, 8, 9 and 200 tasks per seed, the test
+oracle scores the pair equal on 0.9727350427350427 of guard pairs
+(`/summary/oracle_equal_rank_rate`), and a hunk-level deletion check separates
+1.0 of them (`/summary/hunk_check_separation_rate`). Results:
+`results/1716-guardbench.json`.
+
 ## hunkbench (SIMULATED, iter 1345)
 
 `codepatchreplay hunkbench` applies labelled edits to seeded multi-hunk

@@ -78,6 +78,16 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED delete-versus-guard patch audit of a test oracle.
+    Guardbench {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        tasks: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// SIMULATED two-agent pass@1 rank reversal versus test-suite kill strength.
     RankSweep {
         /// Comma-separated seeds.
@@ -516,6 +526,40 @@ fn main() -> anyhow::Result<()> {
                     "manifest_diff": fd as f64 / total,
                     "name_only": fnm as f64 / total,
                     "always_flag": fa as f64 / total,
+                },
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded in-process generator", "license": "MIT"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::Guardbench { seeds, tasks, out } => {
+            use codepatchreplay::guardbench::{simulate, GUARD_FAIL_PROB, GUARD_SHARE};
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let runs: Vec<_> = seeds.iter().map(|&s| simulate(s, tasks)).collect();
+            let n = runs.len() as f64;
+            let eq: Vec<f64> = runs.iter().map(|r| r.1 as f64 / r.0 as f64).collect();
+            let sp: Vec<f64> = runs.iter().map(|r| r.2 as f64 / r.0 as f64).collect();
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"tasks": tasks, "seeds": seeds, "guard_share": GUARD_SHARE, "guard_fail_prob": GUARD_FAIL_PROB},
+                "per_seed": {
+                    "guard_pairs": runs.iter().map(|r| r.0).collect::<Vec<_>>(),
+                    "oracle_equal_rank_rate": eq,
+                    "hunk_check_separation_rate": sp,
+                },
+                "summary": {
+                    "oracle_equal_rank_rate": eq.iter().sum::<f64>() / n,
+                    "hunk_check_separation_rate": sp.iter().sum::<f64>() / n,
                 },
                 "provenance": {
                     "started_at": started_at,

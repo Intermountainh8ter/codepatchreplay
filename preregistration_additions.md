@@ -136,3 +136,22 @@ detection share above 0.0 on test-map-only changes.
 Command: `cargo run --locked -q -- manifest-diff --seeds 7,8,9 --pairs 200 --out results/1681-manifestdiff.json`
 
 This is SIMULATED: no model, no real patches, no external data.
+
+## 2026-12-04T15:56:34Z guardbench proposal:df874b0d56f4abde7453b0eadabbe4ab024a093ff2dccdde32a7727d9d6fc90d
+
+Hypothesis: with seeds 7,8,9, 200 tasks per seed, guard-style patches at share
+0.3 and a test oracle that fails a guard-wrapped patch with probability 0.05,
+the share of delete/guard pairs the test oracle scores equal (both pass) is at
+least 0.90, while a hunk-level deletion check separates 1.0 of guard patches
+from true deletions.
+
+Metric: `/summary/oracle_equal_rank_rate` in `results/1716-guardbench.json`.
+
+Expected: mean over seeds at least 0.90 (analytic about 0.95).
+
+Falsifier: an oracle_equal_rank_rate below 0.90, or a hunk-level deletion check
+separating less than 1.0 of guard patches from deletions.
+
+Command: `cargo run --locked -q -- guardbench --seeds 7,8,9 --tasks 200 --out results/1716-guardbench.json`
+
+This is SIMULATED: no model, no real patches, no external data.
