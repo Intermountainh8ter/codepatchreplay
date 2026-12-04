@@ -57,6 +57,16 @@ false-accept share is 0.026619637409742727 at mu = 1.0
 -0.00047164143978005446 at mu = 0.0 (`/summary/gap_at_mu_0_0`). The gap grows
 with mu (`/summary/gap_by_mu`). Results: `results/1731-targeted-audit.json`.
 
+## audit-size (SIMULATED, iter 1741)
+
+`codepatchreplay audit-size` draws audits of n oracle-passing patches from a
+population with a known false-accept share (correct-patch probability 0.4,
+oracle kill probability 0.9) and reports the 95% Wilson half-width and
+coverage per n. With seeds 7, 8, 9 and 2000 trials per seed, the smallest grid
+n with mean half-width at most 0.05 is 200 (`/summary/min_n_halfwidth_le_0_05`),
+at a mean half-width of 0.04649058989488016 versus 0.053645299958532906 at
+n = 150 (`/summary/halfwidth_by_n`). Results: `results/1741-audit-size.json`.
+
 ## bestofn (SIMULATED, iter 1721)
 
 `codepatchreplay bestofn` draws n attempts per task (n = 1, 2, 4, 8, 16) at

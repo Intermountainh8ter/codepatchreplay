@@ -88,6 +88,16 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED audit sample size: Wilson half-width and coverage per n.
+    AuditSize {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 200)]
+        trials: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// SIMULATED best-of-n inflation of pass@n under a weak test oracle.
     Bestofn {
         /// Comma-separated seeds.
@@ -588,6 +598,41 @@ fn main() -> anyhow::Result<()> {
                     "gap_at_mu_0_0": gap[0],
                     "gap_at_mu_1_0": gap[at1],
                     "analytic_residual_random": analytic_random(),
+                },
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded in-process generator", "license": "MIT"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::AuditSize { seeds, trials, out } => {
+            use codepatchreplay::auditsize::{simulate, true_share, CORRECT_PROB, KILL_PROB, NS};
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let mut hw_by_n = vec![];
+            let mut cov_by_n = vec![];
+            for &n in NS.iter() {
+                let runs: Vec<(f64, usize)> = seeds.iter().map(|&s| simulate(s, n, trials)).collect();
+                hw_by_n.push(runs.iter().map(|r| r.0).sum::<f64>() / seeds.len() as f64);
+                cov_by_n.push(runs.iter().map(|r| r.1).sum::<usize>() as f64 / (trials * seeds.len()) as f64);
+            }
+            let min_n = NS.iter().zip(hw_by_n.iter()).find(|(_, &h)| h <= 0.05).map(|(&n, _)| n);
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"trials_per_seed": trials, "seeds": seeds, "n_grid": NS, "correct_prob": CORRECT_PROB, "kill_prob": KILL_PROB},
+                "summary": {
+                    "true_false_accept_share": true_share(),
+                    "halfwidth_by_n": hw_by_n,
+                    "coverage_by_n": cov_by_n,
+                    "min_n_halfwidth_le_0_05": min_n,
                 },
                 "provenance": {
                     "started_at": started_at,

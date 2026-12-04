@@ -1,0 +1,64 @@
+{
+  "config": {
+    "correct_prob": 0.4,
+    "kill_prob": 0.9,
+    "n_grid": [
+      25,
+      50,
+      100,
+      150,
+      200,
+      300,
+      400,
+      800
+    ],
+    "seeds": [
+      7,
+      8,
+      9
+    ],
+    "trials_per_seed": 2000
+  },
+  "provenance": {
+    "command": "target/release/codepatchreplay audit-size --seeds 7,8,9 --trials 2000 --out results/1741-audit-size.json",
+    "data_sources": [
+      {
+        "license": "MIT",
+        "url": "synthetic: seeded in-process generator"
+      }
+    ],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9
+    ],
+    "started_at": "2026-12-04T18:11:06Z",
+    "wall_s": 0.035059704
+  },
+  "simulated": true,
+  "summary": {
+    "coverage_by_n": [
+      0.9636666666666667,
+      0.9658333333333333,
+      0.949,
+      0.9511666666666667,
+      0.9496666666666667,
+      0.9516666666666667,
+      0.9566666666666667,
+      0.9503333333333334
+    ],
+    "halfwidth_by_n": [
+      0.12858514200027904,
+      0.09172985832703257,
+      0.06546966182784536,
+      0.053645299958532906,
+      0.04649058989488016,
+      0.0380641050637195,
+      0.03290898476304241,
+      0.02333029546320627
+    ],
+    "min_n_halfwidth_le_0_05": 200,
+    "true_false_accept_share": 0.13043478260869562
+  }
+}

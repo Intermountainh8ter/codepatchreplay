@@ -12,6 +12,7 @@
 //!
 //! See `docs/PREREGISTRATION.md` for the clauses this scaffold closes.
 
+pub mod auditsize;
 pub mod editformat;
 pub mod bestofn;
 pub mod guardbench;

@@ -195,3 +195,22 @@ magnitude exceeds 0.005, or a gap that does not increase from mu = 0 to mu = 1.0
 Command: `cargo run --locked -q -- targeted-audit --seeds 7,8,9 --tasks 20000 --out results/1731-targeted-audit.json`
 
 This is SIMULATED: no model, no real patches, no external data.
+
+## 2026-12-04T18:10:59Z audit-size proposal:bcc91b1671a9be937fba1d916e8bb10dfe74f18a6f8f5617428fecd91200194c
+
+Hypothesis: at correct-patch probability 0.4 and oracle kill probability 0.9
+(true false-accept share of passing patches about 0.13), auditing n
+oracle-passing patches gives a mean 95% Wilson half-width at or below 0.05
+first at n = 200 on the grid 25, 50, 100, 150, 200, 300, 400, 800, with
+empirical coverage between 0.93 and 0.97 at every n of 100 or more.
+
+Metric: `/summary/min_n_halfwidth_le_0_05` in `results/1741-audit-size.json`.
+
+Expected: smallest grid n with mean half-width at most 0.05 is 200 (range 150 to 300).
+
+Falsifier: the smallest grid n with mean half-width at most 0.05 falls outside
+150 to 300, or coverage at n >= 100 falls outside 0.93 to 0.97 in any cell.
+
+Command: `cargo run --locked -q --release -- audit-size --seeds 7,8,9 --trials 2000 --out results/1741-audit-size.json`
+
+This is SIMULATED: no model, no real patches, no external data.
