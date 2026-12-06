@@ -276,3 +276,17 @@ Falsifier: signal_judge_consistency outside 0.72 to 0.77, or content-biased judg
 Command: `cargo run --release --locked -q -- judge-consistency-sim --seeds 7,8,9 --trials 2000 --out results/1769-judge-consistency-sim.json`
 
 This is SIMULATED: no model, no real judge, no external data. A position-biased judge (always picks the first slot) is a third row.
+
+## 2026-12-06T09:05:50Z verdict-flip proposal:8f09886c60557c8e7afa6875bc052aa69108a40a0f0adffd1ea74c6664ae074b
+
+Hypothesis: with a pool where 20% of patches have a flaky test (per-run pass probability 0.5, independent) and the rest are deterministic, 20000 patches per seed and seeds 7, 8, 9, the share of patches with a verdict change across 5 reruns is 0.2*(1-2*0.5^5)=0.1875 (within 0.17 to 0.20), it rises from about 0.10 at 2 reruns to that value at 5 reruns, and the always-pass row stays at 0.
+
+Metric: `/verdict_flip/share_at_5_reruns/estimate` in `results/2082-verdict-flip.json`.
+
+Expected: about 0.1875, inside 0.17 to 0.20, above the 2-rerun share of about 0.10.
+
+Falsifier: mean 5-rerun flip share over seeds outside 0.17 to 0.20, or not above the 2-rerun share, or a nonzero always-pass flip share.
+
+Command: `cargo run --release --locked -q -- verdict-flip --seeds 7,8,9 --patches 20000 --out results/2082-verdict-flip.json`
+
+This is SIMULATED: no model, no real tests, no external data. Rerun grid 2, 3, 5, 10; bootstrap interval over pooled patches.

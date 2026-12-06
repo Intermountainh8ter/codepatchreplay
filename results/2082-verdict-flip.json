@@ -1,0 +1,66 @@
+{
+  "config": {
+    "flaky_pass_prob": 0.5,
+    "flaky_share": 0.2,
+    "patches_per_seed": 20000,
+    "reruns_grid": [
+      2,
+      3,
+      5,
+      10
+    ],
+    "seeds": [
+      7,
+      8,
+      9
+    ]
+  },
+  "provenance": {
+    "command": "target/release/codepatchreplay verdict-flip --seeds 7,8,9 --patches 20000 --out results/2082-verdict-flip.json",
+    "data_sources": [
+      {
+        "license": "MIT",
+        "url": "synthetic: seeded in-process generator"
+      }
+    ],
+    "hardware": "cpu",
+    "seeds": [
+      7,
+      8,
+      9
+    ],
+    "started_at": "2026-12-06T09:05:59Z",
+    "wall_s": 0.927989737
+  },
+  "simulated": true,
+  "verdict_flip": {
+    "share_at_10_reruns": {
+      "always_pass_share": 0.0,
+      "analytic": 0.199609375,
+      "ci95_high": 0.20028333333333334,
+      "ci95_low": 0.19388333333333332,
+      "estimate": 0.1971166666666667
+    },
+    "share_at_2_reruns": {
+      "always_pass_share": 0.0,
+      "analytic": 0.1,
+      "ci95_high": 0.10166666666666667,
+      "ci95_low": 0.09673333333333334,
+      "estimate": 0.09910000000000001
+    },
+    "share_at_3_reruns": {
+      "always_pass_share": 0.0,
+      "analytic": 0.15000000000000002,
+      "ci95_high": 0.15191666666666667,
+      "ci95_low": 0.14628333333333332,
+      "estimate": 0.14916666666666667
+    },
+    "share_at_5_reruns": {
+      "always_pass_share": 0.0,
+      "analytic": 0.1875,
+      "ci95_high": 0.18815,
+      "ci95_low": 0.18205,
+      "estimate": 0.18506666666666668
+    }
+  }
+}

@@ -212,3 +212,15 @@ true-signal judge has consistency 0.7451633333333333
 (`/summary/signal_judge_consistency`, inside the pre-registered 0.72 to 0.77
 range) at accuracy 0.8501344999999999. Ranking by consistency puts the worse
 judge first. Results: `results/1769-judge-consistency-sim.json`.
+
+## verdict-flip (SIMULATED, iter 2082)
+
+`codepatchreplay verdict-flip` reports the share of patches whose pass/fail
+verdict changes at least once across n reruns, when 0.2 of patches have a
+flaky test (per-run pass probability 0.5) and the rest are deterministic. With
+seeds 7, 8, 9 and 20000 patches per seed, the share at 5 reruns is
+0.18506666666666668 (`/verdict_flip/share_at_5_reruns/estimate`), inside the
+pre-registered 0.17 to 0.20 range, with a 95% bootstrap interval of
+0.18205 to 0.18815. It rises from 0.0991 at 2 reruns
+(`/verdict_flip/share_at_2_reruns/estimate`) to 0.1971166666666667 at 10, and
+the always-pass row stays at 0.0. Results: `results/2082-verdict-flip.json`.

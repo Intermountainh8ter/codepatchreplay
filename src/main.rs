@@ -98,6 +98,16 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED verdict flips across n reruns with a bootstrap interval per n.
+    VerdictFlip {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 20000)]
+        patches: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// SIMULATED flaky test oracle: accept rules versus false-reject and false-accept.
     FlakyOracle {
         /// Comma-separated seeds.
@@ -724,6 +734,41 @@ fn main() -> anyhow::Result<()> {
                     "data_sources": [],
                 },
             });
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::VerdictFlip { seeds, patches, out } => {
+            use codepatchreplay::verdictflip::{analytic, bootstrap_ci, share, simulate, FLAKY_P, FLAKY_SHARE, NS};
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let runs: Vec<_> = seeds.iter().map(|&s| simulate(s, patches)).collect();
+            let ns = seeds.len() as f64;
+            let mut vf = serde_json::Map::new();
+            for (i, &n) in NS.iter().enumerate() {
+                let est = runs.iter().map(|r| share(&r[i].0)).sum::<f64>() / ns;
+                let ctrl = runs.iter().map(|r| share(&r[i].1)).sum::<f64>() / ns;
+                let pooled: Vec<bool> = runs.iter().flat_map(|r| r[i].0.iter().copied()).collect();
+                let (lo, hi) = bootstrap_ci(&pooled, 1000 + n as u64);
+                vf.insert(format!("share_at_{}_reruns", n), serde_json::json!({
+                    "estimate": est, "ci95_low": lo, "ci95_high": hi,
+                    "analytic": analytic(n), "always_pass_share": ctrl,
+                }));
+            }
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"patches_per_seed": patches, "seeds": seeds, "flaky_share": FLAKY_SHARE, "flaky_pass_prob": FLAKY_P, "reruns_grid": NS},
+                "verdict_flip": vf,
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded in-process generator", "license": "MIT"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
             std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
         }
         Cmd::FlakyOracle { seeds, patches, out } => {

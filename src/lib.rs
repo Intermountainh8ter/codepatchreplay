@@ -25,6 +25,7 @@ pub mod oracle;
 pub mod pairedmde;
 pub mod patchdrift;
 pub mod targeted_audit;
+pub mod verdictflip;
 
 use rand::SeedableRng;
 use rand_pcg::Pcg64Mcg;
