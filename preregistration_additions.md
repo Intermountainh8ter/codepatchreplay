@@ -304,3 +304,17 @@ Falsifier: mean wrong-verdict share at flip rate 0.3 and k = 5 outside 0.15 to 0
 Command: `cargo run --release --locked -q -- majority-k --seeds 7,8,9 --tasks 20000 --out results/2089-majority-k.json`
 
 This is SIMULATED: no model, no real tests, no external data. Grid: flip rates 0.3, 0.1, 0.2, 0.4; k in 5, 1, 3, 9 (odd k, no ties).
+
+## 2026-12-06T10:23:56Z majority-corr proposal:c450b64f65231c0f773178f652f59f49aa0f0286db701a34ea78b17404e3bd06
+
+Hypothesis: with mean grader flip rate 0.3, pairwise run-to-run flip correlation 0.4 (beta-binomial per-task flip rate), 20000 tasks per seed and seeds 7, 8, 9, a majority of 5 reruns gives a wrong-verdict share inside 0.25 to 0.29 (analytic 0.2706), above the independent-flip majority-k value at the same k and rate, and at correlation 0.6 a majority of 9 reruns stays above 0.25.
+
+Metric: `/rows/0/wrong_verdict_share` in `results/2096-majority-corr.json` (row 0 is correlation 0.4, k = 5).
+
+Expected: inside 0.25 to 0.29.
+
+Falsifier: mean wrong-verdict share at correlation 0.4 and k = 5 outside 0.25 to 0.29 or below 0.20, or share at correlation 0.6 and k = 9 at or below 0.25.
+
+Command: `cargo run --release --locked -q -- majority-corr --seeds 7,8,9 --tasks 20000 --out results/2096-majority-corr.json`
+
+This is SIMULATED: no model, no real tests, no external data. Grid: correlation 0.4, 0.0, 0.2, 0.6; k in 5, 1, 3, 9; flip rate fixed at 0.3.

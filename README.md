@@ -228,3 +228,14 @@ the always-pass row stays at 0.0. Results: `results/2082-verdict-flip.json`.
 ## majority-k (SIMULATED, iter 2089)
 
 `codepatchreplay majority-k` draws graders that flip each run's verdict independently with a stated probability on identical code and reports the wrong-verdict share of a majority of k reruns across a flip-rate by k grid. With seeds 7, 8, 9 and 20000 tasks per seed, at flip rate 0.3 a majority of 5 reruns gives a wrong-verdict share of 0.16161666666666666 (`/rows/0/wrong_verdict_share`, inside the pre-registered 0.15 to 0.18) versus 0.30091666666666667 for a single run (`/rows/1/wrong_verdict_share`). At flip rate 0.4 a majority of 9 reruns still gives 0.26128333333333337 (`/rows/15/wrong_verdict_share`), above the pre-registered 0.25. Results: `results/2089-majority-k.json`.
+
+## majority-corr (SIMULATED, iter 2096)
+
+`codepatchreplay majority-corr` draws grader flips at mean rate 0.3 with a
+stated pairwise run-to-run correlation (beta-binomial per-task flip rate) and
+reports the wrong-verdict share of a majority of k reruns. With seeds 7, 8, 9
+and 20000 tasks per seed, correlation 0.4 and k = 5 give 0.26931666666666665
+(`/rows/0/wrong_verdict_share`, inside the pre-registered 0.25 to 0.29),
+against 0.16215 at correlation 0.0 (`/rows/4/wrong_verdict_share`). At
+correlation 0.6 and k = 9 the share is 0.2860333333333333
+(`/rows/15/wrong_verdict_share`). Results: `results/2096-majority-corr.json`.

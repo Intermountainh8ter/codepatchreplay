@@ -118,6 +118,16 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// SIMULATED k-rerun majority with correlated flips: wrong-verdict share across a correlation by k grid.
+    MajorityCorr {
+        /// Comma-separated seeds.
+        #[arg(long, value_delimiter = ',', default_value = "7")]
+        seeds: Vec<u64>,
+        #[arg(long, default_value_t = 20000)]
+        tasks: usize,
+        #[arg(long)]
+        out: PathBuf,
+    },
     /// SIMULATED flaky test oracle: accept rules versus false-reject and false-accept.
     FlakyOracle {
         /// Comma-separated seeds.
@@ -802,6 +812,42 @@ fn main() -> anyhow::Result<()> {
             let res = serde_json::json!({
                 "simulated": true,
                 "config": {"tasks_per_seed": tasks, "seeds": seeds, "flip_grid": FLIPS, "k_grid": KS},
+                "rows": rows,
+                "provenance": {
+                    "started_at": started_at,
+                    "seeds": seeds,
+                    "command": std::env::args().collect::<Vec<_>>().join(" "),
+                    "hardware": "cpu",
+                    "wall_s": started.elapsed().as_secs_f64(),
+                    "data_sources": [{"url": "synthetic: seeded in-process generator", "license": "MIT"}],
+                }
+            });
+            if let Some(d) = out.parent() {
+                std::fs::create_dir_all(d)?;
+            }
+            std::fs::write(&out, serde_json::to_string_pretty(&res)? + "\n")?;
+        }
+        Cmd::MajorityCorr { seeds, tasks, out } => {
+            use codepatchreplay::majoritycorr::{analytic, cells, simulate, FLIP, KS, RHOS};
+            let started = std::time::Instant::now();
+            let started_at = chrono_free_now();
+            let runs: Vec<_> = seeds.iter().map(|&s| simulate(s, tasks)).collect();
+            let ns = seeds.len() as f64;
+            let rows: Vec<_> = cells()
+                .iter()
+                .enumerate()
+                .map(|(i, &(rho, k))| {
+                    let share = runs.iter().map(|r| r[i]).sum::<f64>() / ns;
+                    serde_json::json!({
+                        "correlation": rho, "k": k,
+                        "wrong_verdict_share": share,
+                        "analytic_wrong_verdict_share": analytic(rho, k),
+                    })
+                })
+                .collect();
+            let res = serde_json::json!({
+                "simulated": true,
+                "config": {"tasks_per_seed": tasks, "seeds": seeds, "flip_rate": FLIP, "correlation_grid": RHOS, "k_grid": KS},
                 "rows": rows,
                 "provenance": {
                     "started_at": started_at,
