@@ -224,3 +224,7 @@ pre-registered 0.17 to 0.20 range, with a 95% bootstrap interval of
 0.18205 to 0.18815. It rises from 0.0991 at 2 reruns
 (`/verdict_flip/share_at_2_reruns/estimate`) to 0.1971166666666667 at 10, and
 the always-pass row stays at 0.0. Results: `results/2082-verdict-flip.json`.
+
+## majority-k (SIMULATED, iter 2089)
+
+`codepatchreplay majority-k` draws graders that flip each run's verdict independently with a stated probability on identical code and reports the wrong-verdict share of a majority of k reruns across a flip-rate by k grid. With seeds 7, 8, 9 and 20000 tasks per seed, at flip rate 0.3 a majority of 5 reruns gives a wrong-verdict share of 0.16161666666666666 (`/rows/0/wrong_verdict_share`, inside the pre-registered 0.15 to 0.18) versus 0.30091666666666667 for a single run (`/rows/1/wrong_verdict_share`). At flip rate 0.4 a majority of 9 reruns still gives 0.26128333333333337 (`/rows/15/wrong_verdict_share`), above the pre-registered 0.25. Results: `results/2089-majority-k.json`.

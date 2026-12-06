@@ -20,6 +20,7 @@ pub mod judgecontrol;
 pub mod bestofn;
 pub mod guardbench;
 pub mod hunkbench;
+pub mod majorityk;
 pub mod manifestdiff;
 pub mod oracle;
 pub mod pairedmde;

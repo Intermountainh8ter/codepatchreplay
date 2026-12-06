@@ -290,3 +290,17 @@ Falsifier: mean 5-rerun flip share over seeds outside 0.17 to 0.20, or not above
 Command: `cargo run --release --locked -q -- verdict-flip --seeds 7,8,9 --patches 20000 --out results/2082-verdict-flip.json`
 
 This is SIMULATED: no model, no real tests, no external data. Rerun grid 2, 3, 5, 10; bootstrap interval over pooled patches.
+
+## 2026-12-06T09:42:37Z majority-k proposal:19f0019a72f002d54e715bee9407838920edc68a845a11b0718ac0a7c999606e
+
+Hypothesis: with a grader that flips each run's verdict independently with probability 0.3 on identical code, 20000 tasks per seed and seeds 7, 8, 9, a majority of 5 reruns gives a wrong-verdict share inside 0.15 to 0.18 (analytic 0.16308), below the single-run share of 0.3, but at flip rate 0.4 a majority of 9 reruns still gives a wrong-verdict share above 0.25, so reruns alone do not remove grader noise at high flake rates.
+
+Metric: `/rows/0/wrong_verdict_share` in `results/2089-majority-k.json` (row 0 is flip rate 0.3, k = 5).
+
+Expected: about 0.163, inside 0.15 to 0.18; flip 0.4 with k = 9 stays above 0.25.
+
+Falsifier: mean wrong-verdict share at flip rate 0.3 and k = 5 outside 0.15 to 0.18, or share at flip rate 0.4 and k = 9 at or below 0.25, or k = 5 not below the single-run share.
+
+Command: `cargo run --release --locked -q -- majority-k --seeds 7,8,9 --tasks 20000 --out results/2089-majority-k.json`
+
+This is SIMULATED: no model, no real tests, no external data. Grid: flip rates 0.3, 0.1, 0.2, 0.4; k in 5, 1, 3, 9 (odd k, no ties).
